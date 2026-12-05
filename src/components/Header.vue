@@ -1,0 +1,119 @@
+<script setup>
+
+</script>
+
+<template>
+  <header class="header">
+    <!-- Botón hamburguesa (solo visible en móvil) -->
+    <button class="btn-hamburguesa" @click="$emit('toggle-sidebar')" aria-label="Menú">
+        <span class="linea"></span>
+        <span class="linea"></span>
+        <span class="linea"></span>
+    </button>
+
+    <div class="header-left">
+        <img src="/src/assets/carti_explora.png" alt="CARTI EXPLORA" class="logo">
+    </div>
+    
+    <h1 class="header-title">SysData CARTI</h1>
+    
+    <div class="header-right">
+        <img src="/src/assets/natural.jpg" alt="100% Natural" class="sello">
+    </div>
+  </header>
+</template>
+
+<style scoped>
+    .header {
+        background: #31543C;
+        color: white;
+        padding: 15px 30px;
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        align-items: center;
+        justify-content: space-between;
+        border-radius: 15px 15px 0 0;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        position: relative;
+    }
+
+    .header-left {
+        display: flex;
+        align-items: center;
+    }
+
+    .logo {
+        width: 40%;
+    }
+
+    .header-title {
+        font-size: 4rem;
+        letter-spacing: 2px;
+        color: white;
+    }
+
+    .header-right {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+    }
+
+    .sello {
+        width: 50%;
+        object-fit: contain;
+    }
+
+    /* Botón hamburguesa */
+    .btn-hamburguesa {
+        display: none;
+        position: absolute;
+        left: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: none;
+        border: none;
+        cursor: pointer;
+        width: 30px;
+        height: 24px;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 0;
+        z-index: 100;
+    }
+
+    .linea {
+        display: block;
+        width: 100%;
+        height: 3px;
+        background: white;
+        border-radius: 2px;
+        transition: all 0.3s;
+    }
+
+    @media (max-width: 768px) {
+        .header-title {
+            font-size: 2rem;
+        }
+
+        .btn-hamburguesa {
+            display: flex; /* Visible en móvil */
+        }
+
+        .header {
+            padding-left: 60px; /* Espacio para el botón hamburguesa absoluto */
+            padding-right: 15px;
+            gap: 10px;
+        }
+    }
+
+    @media (min-width: 768px) and (max-width: 991px) {
+        .header-title {
+            font-size: 3rem;
+        }
+    }
+
+    @media (min-width: 992px) and (max-width: 1399px) {
+
+    }
+
+</style>
