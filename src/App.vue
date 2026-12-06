@@ -2,7 +2,8 @@
     import { ref } from 'vue'
     // import HelloWorld from './components/HelloWorld.vue'
     import Header from './components/Header.vue'
-    import Sidebar from './components/Sidebar.vue'
+    //import Sidebar from './components/Sidebar.vue'
+    import Sidebar from './components/SidebarDinamico.vue'
     import { RouterView } from 'vue-router';
     //import MainContent from './components/MainContent.vue'
 

@@ -9,19 +9,31 @@ const routes = [
     component: Home
   },
   {
-    path: '/inventario',
-    name: 'Inventario',
-    component: () => import('../views/Inventario.vue')
-  }/*,
+    path: '/inventario/animales',
+    name: 'InventarioAnimales',
+    component: () => import('../views/inventario/Animales.vue'),
+    meta: {
+      icono: '🐄',
+      titulo: 'Gestión de inventarios de animales'
+    }
+  },
   {
     path: '/compras',
     name: 'Compras',
-    component: () => import('../views/ComprasView.vue')
-  },
+    component: () => import('../views/Compras.vue'),
+    meta: {
+      icono: '🛒',
+      titulo: 'Gestión de compras y proveedores'
+    }
+  }/*,
   {
     path: '/ventas',
     name: 'Ventas',
-    component: () => import('../views/VentasView.vue')
+    component: () => import('../views/VentasView.vue'),
+    meta: {
+      icono: '💰',
+      titulo: 'Gestión de ventas y clientes'
+    }
   }*/
 ]
 

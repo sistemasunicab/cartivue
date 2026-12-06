@@ -1,5 +1,6 @@
 <script setup>
 import { ref, onMounted } from 'vue'
+import HeaderModule from '../components/HeaderModule.vue'
 
 const stats = ref({
   productosActivos: 0,
@@ -18,7 +19,7 @@ onMounted(async () => {
 
 <template>
   <div class="inventario-view">
-    <h2>Inventarios y Almacenes</h2>
+    <HeaderModule />
     
     <div class="stats-grid">
       <div class="stat-card">

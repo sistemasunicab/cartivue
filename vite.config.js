@@ -8,5 +8,13 @@ export default defineConfig({
     apply: 'serve',
   },
   plugins: [vue()],
-  server: {port: 8080}
+  server: {
+    port: 8080,
+    proxy: {
+      '/api': {
+        target: 'http://localhost:90/sysdatacarti',
+        changeOrigin: true
+      }
+    }
+  }
 })

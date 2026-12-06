@@ -2,6 +2,7 @@
     //import { RouterLink } from 'vue-router'
     import { ref } from 'vue'
 
+    //Esto es como los parámetros que recibe este componente desde otro componente
     defineProps({
         abierto: {
             type: Boolean,
@@ -9,6 +10,8 @@
         }
     })
 
+    //Esto es como los parámetros que se envían desde este componente a otro componente
+    //Pero cada parámetro realmente es un evento, como un click o un change
     const emit = defineEmits(['cerrar'])
     const submenuAbierto = ref(false)
 
@@ -34,7 +37,7 @@
                     <span>Inventarios y almacenes</span>
                     </router-link> -->
                     <div class="menu-item tiene-submenu" @click="toggleSubmenu">
-                        <span class="icono">📦</span>
+                        <span class="icon">📦</span>
                         <span>Inventarios y almacenes</span>
                         <span class="flecha" :class="{ rotada: submenuAbierto }">▼</span>
                     </div>
@@ -152,6 +155,8 @@
     .icon {
         font-size: 22px;
         flex-shrink: 0; /* ← Evita que el ícono se encoja */
+        /* filter: grayscale(100%) brightness(0.8); */
+        filter: brightness(0.9) saturate(10%) invert(40%) sepia(50%) saturate(300%) hue-rotate(70deg);
     }
 
     .tiene-submenu {
