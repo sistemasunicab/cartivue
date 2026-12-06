@@ -1,0 +1,13 @@
+DROP TABLE IF EXISTS tbl_clases;
+
+CREATE TABLE tbl_clases (
+  id int UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  clase varchar(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_spanish_ci NOT NULL,
+  descripcion varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_spanish_ci NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_spanish_ci;
+
+INSERT INTO tbl_clases (clase, descripicion) VALUES
+('A', 'ANIMAL'),
+('C', 'CULTIVO'),
+('MHR', 'MAQUINARÍA, HERRAMIENTAS Y REPUESTOS');
+
