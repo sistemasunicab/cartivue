@@ -6,8 +6,11 @@ CREATE TABLE tbl_clases (
   descripcion varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_spanish_ci NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_spanish_ci;
 
-INSERT INTO tbl_clases (clase, descripicion) VALUES
+INSERT INTO tbl_clases (clase, descripcion) VALUES
 ('A', 'ANIMAL'),
 ('C', 'CULTIVO'),
-('MHR', 'MAQUINARÍA, HERRAMIENTAS Y REPUESTOS');
+('MHR', 'MAQUINARIA, HERRAMIENTAS Y REPUESTOS'),
+('IG', 'INSUMOS GANADEROS'),
+('IA', 'INSUMOS AGRICOLAS'),
+('IM', 'INSUMOS MANTENIMIENTO');
 
