@@ -1,5 +1,37 @@
 <script setup>
+    import { ref, reactive, onMounted } from 'vue'
+    import { useRouter } from 'vue-router'
+    import { apiPost } from '../services/api'
 
+    defineEmits(['toggle-sidebar']) // ← Importante para que App.vue lo reciba
+
+    const router = useRouter()
+    const cargando = ref(false)
+
+    const usuario = reactive({
+        nombre: ''
+    })
+
+    onMounted(() => {
+        const datos = localStorage.getItem('usuario')
+        if (datos) {
+            const parsed = JSON.parse(datos)
+            usuario.nombre = parsed.nombre
+        }
+    })
+
+    const cerrarSesion = async () => {
+        try {
+            cargando.value = true
+            await apiPost('logout.php', {})
+        } catch (err) {
+            console.error('Error al cerrar sesión:', err)
+        } finally {
+            localStorage.removeItem('usuario')
+            cargando.value = false
+            router.push('/')
+        }
+    }
 </script>
 
 <template>
@@ -19,6 +51,10 @@
     
     <div class="header-right">
         <img src="/src/assets/natural.jpg" alt="100% Natural" class="sello">
+        <span class="usuario-nombre">{{ usuario.nombre }}</span>
+        <button class="btn-logout" @click="cerrarSesion" :disabled="cargando">
+            {{ cargando ? 'Saliendo...' : 'Salir' }}
+        </button>        
     </div>
   </header>
 </template>
@@ -54,8 +90,9 @@
 
     .header-right {
         display: flex;
-        justify-content: flex-end;
-        align-items: center;
+        /* justify-content: flex-end; */
+        flex-direction: column;
+        align-items: end;
     }
 
     .sello {
@@ -90,6 +127,10 @@
         transition: all 0.3s;
     }
 
+    .usuario-nombre {
+        font-size: 0.8rem;
+    }
+
     @media (max-width: 768px) {
         .header-title {
             font-size: 2rem;
@@ -104,11 +145,19 @@
             padding-right: 15px;
             gap: 10px;
         }
+
+        .usuario-nombre {
+            font-size: 0.6rem;
+        }
     }
 
     @media (min-width: 768px) and (max-width: 991px) {
         .header-title {
             font-size: 3rem;
+        }
+
+        .usuario-nombre {
+            font-size: 0.7rem;
         }
     }
 

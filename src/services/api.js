@@ -1,5 +1,8 @@
+const API_BASE = import.meta.env.VITE_API_BASE
+
 export async function apiGet(endpoint) {
-  const response = await fetch(`/api/${endpoint}`, {
+  //const response = await fetch(`/api/${endpoint}`, {
+  const response = await fetch(`${API_BASE}/${endpoint}`, {
     method: 'GET',
     headers: {
       'Accept': 'application/json'
@@ -14,7 +17,8 @@ export async function apiGet(endpoint) {
 }
 
 export async function apiPost(endpoint, datos) {
-  const response = await fetch(`/api/${endpoint}`, {
+  //const response = await fetch(`/api/${endpoint}`, {
+  const response = await fetch(`${API_BASE}/${endpoint}`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',

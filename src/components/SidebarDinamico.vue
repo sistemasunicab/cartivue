@@ -29,13 +29,20 @@
         }
     }
 
+    const idRol = ref({idRol: ''})
+    const datos = localStorage.getItem('usuario')
+    if (datos) {
+        const parsed = JSON.parse(datos)
+        idRol.idRol = parsed.idRol
+    }
+
     // 1. Obtener menus (GET -> /api/listar_menus.php)
     const cargarMenus = async () => {
         cargando.value = true
         error.value = null
 
         try {
-            const data = await apiGet('listar_menus.php')
+            const data = await apiPost('listar_menus.php', idRol)
             console.log('JSON recibido:', data)
 
             if (data.status === 'success') {

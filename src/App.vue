@@ -1,13 +1,15 @@
 <script setup>
-    import { ref } from 'vue'
+    import { ref, computed } from 'vue'
     // import HelloWorld from './components/HelloWorld.vue'
     import Header from './components/Header.vue'
     //import Sidebar from './components/Sidebar.vue'
     import Sidebar from './components/SidebarDinamico.vue'
-    import { RouterView } from 'vue-router';
+    import { useRoute } from 'vue-router';
     //import MainContent from './components/MainContent.vue'
 
     const sidebarAbierto = ref(false)
+    const route = useRoute()
+    const esLogin = computed(() => route.path === '/')
 </script>
 
 <template>
@@ -21,14 +23,19 @@
     </div> -->
 
     <div class="app-layout">
-        <Header @toggle-sidebar="sidebarAbierto = !sidebarAbierto" />
-        <div class="body-layout">
-            <Sidebar :abierto="sidebarAbierto" @cerrar="sidebarAbierto = false" />
-            
-            <main class="content-area">
-                <RouterView />
-            </main>
-        </div>
+        <template v-if="!esLogin">
+            <Header @toggle-sidebar="sidebarAbierto = !sidebarAbierto" />
+            <div class="body-layout">
+                <Sidebar :abierto="sidebarAbierto" @cerrar="sidebarAbierto = false" />
+                
+                <main class="content-area">
+                    <RouterView />
+                </main>
+            </div>
+        </template>
+        <template v-else>
+            <RouterView />
+        </template>
     </div>
 </template>
 
