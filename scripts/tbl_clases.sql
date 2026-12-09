@@ -1,3 +1,5 @@
+DROP TABLE IF EXISTS tbl_productos;
+DROP TABLE IF EXISTS tbl_categorias;
 DROP TABLE IF EXISTS tbl_clases;
 
 CREATE TABLE tbl_clases (
@@ -12,5 +14,7 @@ INSERT INTO tbl_clases (clase, descripcion) VALUES
 ('MHR', 'MAQUINARÍA, HERRAMIENTAS Y REPUESTOS'),
 ('IA', 'INSUMOS AGRÍCOLAS'),
 ('IG', 'INSUMOS GANADEROS'),
-('IM', 'INSUMOS MANTENIMIENTO')
+('IM', 'INSUMOS MANTENIMIENTO'),
+('COM', 'COMPRAS'),
+('ING', 'INGRESOS')
 ;

@@ -19,7 +19,9 @@ const routes = [
     component: () => import('../views/inventario/Animales.vue'),
     meta: {
       icono: '🐄',
-      titulo: 'Gestión de inventarios de animales'
+      titulo: 'Gestión de inventarios de animales',
+      clase: 'A',
+      idClase: 1
     }
   },
   {
@@ -28,7 +30,9 @@ const routes = [
     component: () => import('../views/General.vue'),
     meta: {
       icono: '🌾',
-      titulo: 'Gestión de inventarios de cultivos'
+      titulo: 'Gestión de inventarios de cultivos',
+      clase: 'C',
+      idClase: 2
     }
   },
   {
@@ -37,7 +41,9 @@ const routes = [
     component: () => import('../views/General.vue'),
     meta: {
       icono: '🐑',
-      titulo: 'Gestión de inventarios de insumos ganaderos'
+      titulo: 'Gestión de inventarios de insumos ganaderos',
+      clase: 'IG',
+      idClase: 5
     }
   },
   {
@@ -46,7 +52,9 @@ const routes = [
     component: () => import('../views/General.vue'),
     meta: {
       icono: '🌱',
-      titulo: 'Gestión de inventarios de insumos agrícolas'
+      titulo: 'Gestión de inventarios de insumos agrícolas',
+      clase: 'IA',
+      idClase: 4
     }
   },
   {
@@ -55,7 +63,9 @@ const routes = [
     component: () => import('../views/General.vue'),
     meta: {
       icono: '🚜',
-      titulo: 'Gestión de inventarios de maquinaria'
+      titulo: 'Gestión de inventarios de maquinaria',
+      clase: 'MHR',
+      idClase: 3
     }
   },
   {
@@ -64,7 +74,9 @@ const routes = [
     component: () => import('../views/General.vue'),
     meta: {
       icono: '🔧',
-      titulo: 'Gestión de inventarios de herramienta'
+      titulo: 'Gestión de inventarios de herramienta',
+      clase: 'MHR',
+      idClase: 3
     }
   },
   {
@@ -73,7 +85,9 @@ const routes = [
     component: () => import('../views/General.vue'),
     meta: {
       icono: '⚙️',
-      titulo: 'Gestión de inventarios de insumos de mantenimiento'
+      titulo: 'Gestión de inventarios de insumos de mantenimiento',
+      clase: 'IM',
+      idClase: 6
     }
   },
   {
@@ -83,7 +97,9 @@ const routes = [
     component: () => import('../views/General.vue'),
     meta: {
       icono: '🛒',
-      titulo: 'Gestión de compras y proveedores'
+      titulo: 'Gestión de compras y proveedores',
+      clase: 'COM',
+      idClase: 7
     }
   },
   {
@@ -92,7 +108,9 @@ const routes = [
     component: () => import('../views/General.vue'),
     meta: {
       icono: '💰',
-      titulo: 'Gestión de ventas y clientes'
+      titulo: 'Gestión de ventas y clientes',
+      clase: 'ING',
+      idClase: 8
     }
   }
 ]

@@ -2,11 +2,13 @@
     import { ref, reactive, onMounted } from 'vue'
     import { useRouter } from 'vue-router'
     import { apiPost } from '../services/api'
+    import ModalConfirmacion from './ModalConfirmacion.vue'
 
     defineEmits(['toggle-sidebar']) // ← Importante para que App.vue lo reciba
 
     const router = useRouter()
     const cargando = ref(false)
+    const mostrarModal = ref(false)
 
     const usuario = reactive({
         nombre: ''
@@ -52,10 +54,21 @@
     <div class="header-right">
         <img src="/src/assets/natural.jpg" alt="100% Natural" class="sello">
         <span class="usuario-nombre">{{ usuario.nombre }}</span>
-        <button class="btn-logout" @click="cerrarSesion" :disabled="cargando">
+        <!-- <button class="btn-logout" @click="cerrarSesion" :disabled="cargando">
             {{ cargando ? 'Saliendo...' : 'Salir' }}
-        </button>        
+        </button> -->
+        <button class="btn-logout" @click="mostrarModal = true">
+          Salir
+        </button>
     </div>
+
+    <!-- Modal de confirmación -->
+    <ModalConfirmacion
+      :visible="mostrarModal"
+      mensaje="¿Está seguro de cerrar sesión?"
+      @cerrar="mostrarModal = false"
+      @aceptar="cerrarSesion"
+    />
   </header>
 </template>
 

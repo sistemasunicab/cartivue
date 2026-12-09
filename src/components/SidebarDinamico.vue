@@ -64,26 +64,7 @@
             cargando.value = false
         }
     }
-
-    /*const cargarMenus = async () => {
-        try {
-            cargando.value = true
-            menus.value = await menuService.obtenerMenus()
-            
-            // Inicializar submenús cerrados
-            menus.value.forEach(menu => {
-            if (menu.submenu.length > 0) {
-                submenusAbiertos[menu.id] = false
-            }
-            })
-        } catch (err) {
-            error.value = 'No se pudo cargar el menú'
-            console.error(err)
-        } finally {
-            cargando.value = false
-        }
-    }*/
-
+    
     onMounted(cargarMenus)
 </script>
 
