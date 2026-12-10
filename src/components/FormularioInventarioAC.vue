@@ -1,123 +1,239 @@
 <script setup>
-    import { ref, reactive, computed, onMounted } from 'vue'
-    import TablaInventario from './TablaInventario.vue'
+import { ref, reactive, computed, watch, onMounted } from 'vue'
+import { apiPost } from '../services/api'
+import { useRoute } from 'vue-router'
+import TablaInventario from './TablaInventario.vue'
+import SelectPersonalizado from './SelectPersonalizado.vue'
 
-    const props = defineProps({
-        usuarioNombre: String
-    })
+const props = defineProps({
+  usuarioNombre: String
+})
 
-    defineEmits(['guardar', 'nuevo-producto'])
+const route = useRoute()
+const idClase = route.meta.idClase
 
-    // Datos de ejemplo (después vendrán de la BD)
-    const proveedores = ref([])
-    const formasPago = ref([])
-    const productos = ref([])
-    const categorias = ref([])
-    const ubicaciones = ref([])
+defineEmits(['guardar', 'nuevo-producto'])
 
-    const form = reactive({
-        tipo: 'entrada',
-        fecha: new Date().toISOString().split('T')[0],
-        factura: '',
-        id_proveedor: '',
-        id_forma_pago: '',
-        id_producto: '',
-        id_categoria: '',
-        cantidad: 1,
-        precio: 0,
-        id_ubicacion: '',
-        observaciones: ''
-    })
+const proveedores = ref([])
+const formasPago = ref([])
+const productos = ref([])
+const categorias = ref([])
+const ubicaciones = ref([])
 
-    const registros = ref([])
+const form = reactive({
+  tipo: 'entrada',
+  fecha: new Date().toISOString().split('T')[0],
+  factura: '',
+  id_proveedor: null,
+  id_forma_pago: null,
+  id_producto: '',
+  id_categoria: null,
+  cantidad: 1,
+  precio: 0,
+  id_ubicacion: null,
+  observaciones: ''
+})
 
-    const unidadSeleccionada = computed(() => {
-        const p = productos.value.find(x => x.id === form.id_producto)
-        return p ? p.unidad : ''
-    })
+const registros = ref([])
 
-    const codigoProducto = computed(() => {
-        const p = productos.value.find(x => x.id === form.id_producto)
-        return p ? p.codigo : ''
-    })
+const unidadSeleccionada = computed(() => {
+  const p = productos.value.find(x => x.valor === form.id_producto)
+  return p ? p.unidad : ''
+})
 
-    const onProductoChange = () => {
-        const p = productos.value.find(x => x.id === form.id_producto)
-        if (p) {
-            form.id_categoria = p.id_categoria || ''
-            form.precio = p.precio || 0
-        }
+const codigoProducto = computed(() => {
+  const p = productos.value.find(x => x.valor === form.id_producto)
+  return p ? p.codigo_producto : ''
+})
+
+// Función para cargar productos según categoría
+const cargarProductos = async (idCategoria) => {
+  try {
+    if (!idCategoria) {
+      productos.value = []
+      return
     }
-
-    const agregarRegistro = () => {
-        if (!form.id_producto) {
-            alert('Debe seleccionar un producto')
-            return
-        }
-        if (!form.cantidad || form.cantidad <= 0) {
-            alert('La cantidad debe ser mayor a cero')
-            return
-        }
-
-        const producto = productos.value.find(p => p.id === form.id_producto)
-        
-        // Si es salida, la cantidad va negativa
-        const cantidadFinal = form.tipo === 'salida' ? -Math.abs(form.cantidad) : form.cantidad
-
-        registros.value.push({
-            id_producto: form.id_producto,
-            producto: producto ? producto.nombre : '',
-            usuario: props.usuarioNombre,
-            cantidad: cantidadFinal,
-            precio: form.precio,
-            fecha: form.fecha,
-            observaciones: form.observaciones
-        })
-
-        // Limpiar campos del producto
-        form.id_producto = ''
-        form.id_categoria = ''
-        form.cantidad = 1
-        form.precio = 0
-        form.observaciones = ''
-    }
-
-    const eliminarRegistro = (index) => {
-        registros.value.splice(index, 1)
-    }
-
-    onMounted(() => {
-        // Aquí se cargarían los datos desde la BD
-        // Por ahora datos de ejemplo para visualizar
-        productos.value = [
-            { id: 1, nombre: 'Vaca Holstein', unidad: 'Cabeza', codigo: 'VH001', precio: 3500000, id_categoria: 1 },
-            { id: 2, nombre: 'Toro Brahman', unidad: 'Cabeza', codigo: 'TB002', precio: 4200000, id_categoria: 1 }
-        ]
-        categorias.value = [
-            { id: 1, nombre: 'Ganado vacuno' },
-            { id: 2, nombre: 'Ganado porcino' }
-        ]
-        proveedores.value = [
-            { id: 1, nombre: 'Hacienda La Esperanza' },
-            { id: 2, nombre: 'Finca El Paraíso' }
-        ]
-        formasPago.value = [
-            { id: 1, nombre: 'Contado' },
-            { id: 2, nombre: 'Crédito 30 días' }
-        ]
-        ubicaciones.value = [
-            { id: 1, nombre: 'Potrero Norte' },
-            { id: 2, nombre: 'Corral Central' }
-        ]
+    const data = await apiPost('listar_items.php', {
+      tabla: 'tbl_productos',
+      idCategoria: idCategoria
     })
+    if (data.status === 'success') {
+      productos.value = data.items
+    }
+  } catch (err) {
+    console.error('Error al cargar productos:', err)
+    productos.value = []
+  }
+}
+
+// Watch: cuando cambie la categoría, recargar productos y limpiar selección
+watch(() => form.id_categoria, async (nuevaCat) => {
+  form.id_producto = null
+  await cargarProductos(nuevaCat)
+})
+// Watch SIN async: usamos .then para evitar errores de update
+/*watch(() => form.id_categoria, (nuevaCat) => {
+  form.id_producto = null
+  form.precio = 0
+  cargarProductos(nuevaCat)
+})*/
+
+const onProductoChange = (idProducto) => {
+  try {
+    const p = productos.value.find(x => x.valor === idProducto)
+    if (p) {
+      form.id_ubicacion = p.id_ubicacion || null
+      // Los campos computed (unidadSeleccionada, codigoProducto) se actualizan solos
+      // porque leen del array productos.value
+    } else {
+      form.id_ubicacion = null
+    }
+  } catch (err) {
+    console.error('Error en onProductoChange:', err)
+  }
+}
+
+const agregarRegistro = () => {
+  if (!form.id_producto) {
+    alert('Debe seleccionar un producto')
+    return
+  }
+  if (!form.cantidad || form.cantidad <= 0) {
+    alert('La cantidad debe ser mayor a cero')
+    return
+  }
+
+  const producto = productos.value.find(p => p.valor === form.id_producto)
+  const cantidadFinal = form.tipo === 'salida' ? -Math.abs(form.cantidad) : form.cantidad
+
+  registros.value.push({
+    id_producto: form.id_producto,
+    producto: producto ? producto.texto : '',
+    usuario: props.usuarioNombre,
+    cantidad: cantidadFinal,
+    precio: form.precio,
+    fecha: form.fecha,
+    observaciones: form.observaciones
+  })
+
+  form.id_producto = null
+  //form.id_categoria = null
+  form.cantidad = 1
+  form.precio = 0
+  form.observaciones = ''
+}
+
+const eliminarRegistro = (index) => {
+  registros.value.splice(index, 1)
+}
+
+// Funciones para crear nuevos elementos desde SelectPersonalizado
+const crearProveedor = async (nombre) => {
+  try {
+    const data = await apiPost('agregar_item.php', {
+      tabla: 'tbl_proveedores',
+      nombre
+    })
+    if (data.status === 'success') {
+      proveedores.value.push({ valor: data.data.id, texto: nombre })
+      form.id_proveedor = data.data.id
+    }
+  } catch (err) {
+    console.error('Error al crear proveedor:', err)
+  }
+}
+
+const crearFormaPago = async (nombre) => {
+  try {
+    const data = await apiPost('agregar_item.php', {
+      tabla: 'tbl_formas_pago',
+      nombre
+    })
+    if (data.status === 'success') {
+      formasPago.value.push({ valor: data.data.id, texto: nombre })
+      form.id_forma_pago = data.data.id
+    }
+  } catch (err) {
+    console.error('Error al crear forma de pago:', err)
+  }
+}
+
+const crearCategoria = async (nombre) => {
+  try {
+    const data = await apiPost('agregar_item.php', {
+      tabla: 'tbl_categorias',
+      nombre,
+      id_clase: idClase
+    })
+    if (data.status === 'success') {
+      categorias.value.push({ valor: data.data.id, texto: nombre })
+      form.id_categoria = data.data.id
+    }
+  } catch (err) {
+    console.error('Error al crear categoría:', err)
+  }
+}
+
+const crearUbicacion = async (nombre) => {
+  try {
+    const data = await apiPost('agregar_item.php', {
+      tabla: 'tbl_ubicaciones',
+      nombre
+    })
+    if (data.status === 'success') {
+      ubicaciones.value.push({ valor: data.data.id, texto: nombre })
+      form.id_ubicacion = data.data.id
+    }
+  } catch (err) {
+    console.error('Error al crear ubicación:', err)
+  }
+}
+
+onMounted(async () => {
+  try {
+    const [resProv, resFormas, resCat, resUbi] = await Promise.all([
+      apiPost('listar_items.php', { tabla: 'tbl_proveedores' }),
+      apiPost('listar_items.php', { tabla: 'tbl_formas_pago' }),
+      apiPost('listar_items.php', { tabla: 'tbl_categorias', idClase: idClase }),
+      apiPost('listar_items.php', { tabla: 'tbl_ubicaciones' })
+    ])
+
+    if (resProv.status === 'success') proveedores.value = resProv.items || []
+    if (resFormas.status === 'success') formasPago.value = resFormas.items || []
+    if (resCat.status === 'success') categorias.value = resCat.items || []
+    if (resUbi.status === 'success') ubicaciones.value = resUbi.items || []
+
+    // productos.value = [
+    //   { id: 1, nombre: 'Vaca Holstein', unidad: 'Cabeza', codigo: 'VH001', precio: 3500000, id_categoria: 1 },
+    //   { id: 2, nombre: 'Toro Brahman', unidad: 'Cabeza', codigo: 'TB002', precio: 4200000, id_categoria: 1 }
+    // ]
+    // categorias.value = [
+    //   { valor: 1, texto: 'Ganado vacuno' },
+    //   { valor: 2, texto: 'Ganado porcino' }
+    // ]
+    // proveedores.value = [
+    //   { valor: 1, texto: 'Hacienda La Esperanza' },
+    //   { valor: 2, texto: 'Finca El Paraíso' }
+    // ]
+    // formasPago.value = [
+    //   { valor: 1, texto: 'Contado' },
+    //   { valor: 2, texto: 'Crédito 30 días' }
+    // ]
+    // ubicaciones.value = [
+    //   { valor: 1, texto: 'Potrero Norte' },
+    //   { valor: 2, texto: 'Corral Central' }
+    // ]
+  } catch (err) {
+    console.error('Error al cargar selects:', err)
+  }
+})
 </script>
 
 <template>
   <div class="formulario-inventario">
-    <!-- Sección beige: 3 columnas x 2 filas -->
+    <!-- Sección beige: Datos generales -->
     <div class="seccion seccion-general">
-      <div class="grid-beige">
-        <!-- Fila 1 -->
+      <div class="grid-form">
         <div class="celda">
           <div class="campo-radio">
             <label class="radio-label">
@@ -140,39 +256,48 @@
           <label>Usuario:</label>
           <input type="text" :value="usuarioNombre" class="input-text readonly" readonly>
         </div>
-
-        <!-- Fila 2 -->
         <div class="celda">
           <label>Factura:</label>
           <input type="text" v-model="form.factura" class="input-text">
         </div>
         <div class="celda">
           <label>Proveedor:</label>
-          <select v-model="form.id_proveedor" class="input-select">
-            <option value="">Seleccione...</option>
-            <option v-for="p in proveedores" :key="p.id" :value="p.id">{{ p.nombre }}</option>
-          </select>
+          <SelectPersonalizado
+            v-model="form.id_proveedor"
+            :opciones="proveedores"
+            placeholder="Buscar o crear proveedor..."
+            @crear="crearProveedor"
+          />
         </div>
         <div class="celda">
           <label>Forma Pago:</label>
-          <select v-model="form.id_forma_pago" class="input-select">
-            <option value="">Seleccione...</option>
-            <option v-for="f in formasPago" :key="f.id" :value="f.id">{{ f.nombre }}</option>
-          </select>
+          <SelectPersonalizado
+            v-model="form.id_forma_pago"
+            :opciones="formasPago"
+            placeholder="Buscar o crear forma de pago..."
+            @crear="crearFormaPago"
+          />
         </div>
       </div>
     </div>
 
-    <!-- Sección verde: 3 columnas x 3 filas -->
+    <!-- Sección verde: Datos del producto -->
     <div class="seccion seccion-producto">
-      <div class="grid-verde">
-        <!-- Fila 1 -->
+      <div class="grid-form">
         <div class="celda">
           <label>Producto:</label>
-          <select v-model="form.id_producto" class="input-select" @change="onProductoChange">
+          <!-- <select v-model="form.id_producto" class="input-select" @change="onProductoChange">
             <option value="">Seleccione...</option>
             <option v-for="p in productos" :key="p.id" :value="p.id">{{ p.nombre }}</option>
-          </select>
+          </select> -->
+          <SelectPersonalizado
+            v-model="form.id_producto"
+            :opciones="productos"
+            :placeholder="form.id_categoria ? 'Buscar producto...' : 'Seleccione categoría primero'"
+            :disabled="!form.id_categoria"
+            :creatable="false"
+            @update:model-value="onProductoChange"
+          />
         </div>
         <div class="celda">
           <button type="button" class="btn-nuevo-producto" @click="$emit('nuevo-producto')">
@@ -183,14 +308,14 @@
           <label>Cantidad:</label>
           <input type="number" v-model.number="form.cantidad" class="input-text" min="1">
         </div>
-
-        <!-- Fila 2 -->
         <div class="celda">
           <label>Categoría:</label>
-          <select v-model="form.id_categoria" class="input-select readonly" readonly>
-            <option value="">Seleccione...</option>
-            <option v-for="c in categorias" :key="c.id" :value="c.id">{{ c.nombre }}</option>
-          </select>
+          <SelectPersonalizado
+            v-model="form.id_categoria"
+            :opciones="categorias"
+            placeholder="Buscar o crear categoría..."
+            @crear="crearCategoria"
+          />
         </div>
         <div class="celda">
           <label>Unidad:</label>
@@ -198,13 +323,13 @@
         </div>
         <div class="celda">
           <label>Ubicación:</label>
-          <select v-model="form.id_ubicacion" class="input-select">
-            <option value="">Seleccione...</option>
-            <option v-for="u in ubicaciones" :key="u.id" :value="u.id">{{ u.nombre }}</option>
-          </select>
+          <SelectPersonalizado
+            v-model="form.id_ubicacion"
+            :opciones="ubicaciones"
+            placeholder="Buscar o crear ubicación..."
+            @crear="crearUbicacion"
+          />
         </div>
-
-        <!-- Fila 3 -->
         <div class="celda">
           <label>Precio:</label>
           <input type="number" v-model.number="form.precio" class="input-text" min="0">
@@ -213,14 +338,15 @@
           <label>Cod Producto:</label>
           <input type="text" :value="codigoProducto" class="input-text readonly" readonly>
         </div>
-        <div class="celda vacia"></div>
+        <div class="celda celda-ancha">
+          <label>Observaciones:</label>
+          <input type="text" v-model="form.observaciones" class="input-text">
+        </div>
       </div>
     </div>
 
-    <!-- Observaciones y botón agregar -->
-    <div class="fila-observaciones">
-      <label class="label-obs">Observaciones:</label>
-      <input type="text" v-model="form.observaciones" class="input-observaciones">
+    <!-- Botón agregar -->
+    <div class="fila-agregar">
       <button type="button" class="btn-agregar" @click="agregarRegistro" title="Agregar">
         <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
           <line x1="12" y1="5" x2="12" y2="19"></line>
@@ -266,20 +392,9 @@
   border: 2px solid #a5d6a7;
 }
 
-/* GRID BEIGE: 3 columnas x 2 filas */
-.grid-beige {
+.grid-form {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  grid-template-rows: auto auto;
-  gap: 20px 25px;
-  align-items: end;
-}
-
-/* GRID VERDE: 3 columnas x 3 filas */
-.grid-verde {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  grid-template-rows: auto auto auto;
   gap: 20px 25px;
   align-items: end;
 }
@@ -296,8 +411,20 @@
   font-size: 14px;
 }
 
-.celda.vacia {
-  visibility: hidden;
+.celda-ancha {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  align-items: center;
+  gap: 15px;
+}
+
+.celda-ancha label {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.celda-ancha .input-text {
+  flex: 1;
 }
 
 .campo-radio {
@@ -377,36 +504,17 @@
   color: #333;
   width: 100%;
   box-sizing: border-box;
+  margin-top: 0;
 }
 
 .btn-nuevo-producto:hover {
   background: #d0d0d0;
 }
 
-.fila-observaciones {
+.fila-agregar {
   display: flex;
-  align-items: center;
-  gap: 15px;
-}
-
-.label-obs {
-  font-weight: 600;
-  color: #333;
-  font-size: 16px;
-  white-space: nowrap;
-}
-
-.input-observaciones {
-  flex: 1;
-  padding: 10px 12px;
-  border: 2px solid #ccc;
-  border-radius: 8px;
-  font-size: 14px;
-}
-
-.input-observaciones:focus {
-  outline: none;
-  border-color: #2d5016;
+  justify-content: flex-end;
+  margin-top: -10px;
 }
 
 .btn-agregar {
@@ -451,30 +559,42 @@
   background: #154360;
 }
 
-@media (max-width: 900px) {
-  .grid-beige,
-  .grid-verde {
-    grid-template-columns: 1fr 1fr;
-  }
+/* Forzar que el SelectCreatable se comporte igual que los inputs nativos */
+.celda :deep(.select-creatable) {
+  margin-bottom: 0;
 }
 
-@media (max-width: 600px) {
-  .grid-beige,
-  .grid-verde {
-    grid-template-columns: 1fr;
+.celda :deep(.select-label) {
+  display: none; /* Ocultar el label interno del componente */
+}
+
+.celda :deep(.select-input) {
+  padding: 10px 12px;
+  border: 2px solid #ccc;
+  border-radius: 8px;
+  font-size: 14px;
+  background: white;
+  width: 100%;
+  box-sizing: border-box;
+  transition: border-color 0.2s;
+}
+
+.celda :deep(.select-input:focus) {
+  outline: none;
+  border-color: #2d5016;
+}
+
+@media (max-width: 768px) {
+  .grid-form {
+    grid-template-columns: 1fr !important;
   }
-  
+
+  .celda-ancha {
+    grid-column: 1 / -1 !important;
+  }
+
   .seccion {
     padding: 15px;
-  }
-  
-  .fila-observaciones {
-    flex-wrap: wrap;
-  }
-  
-  .input-observaciones {
-    flex: 1 1 100%;
-    order: 3;
   }
 }
 </style>

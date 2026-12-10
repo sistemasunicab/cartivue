@@ -1,0 +1,16 @@
+DROP TABLE IF EXISTS tbl_formas_pago;
+
+CREATE TABLE tbl_formas_pago (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  forma_pago VARCHAR(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_spanish_ci NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_spanish_ci;
+
+INSERT INTO tbl_formas_pago (forma_pago) VALUES 
+('CÓDIGO QR'),
+('EFECTIVO'),
+('LLAVE'),
+('NEQUI / DAVIPLATA'),
+('TRANSFERENCIA BANCARIA'),
+('TARJETA CRÉDITO'),
+('TARJETA DÉBITO')
+;

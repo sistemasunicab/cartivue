@@ -11,6 +11,14 @@
         placeholder: {
             type: String,
             default: 'Buscar o crear...'
+        },
+        creatable: {
+            type: Boolean,
+            default: true  // ← AQUÍ está. Por defecto true (permite crear)
+        },
+        disabled: {
+            type: Boolean,
+            default: false
         }
     })
 
@@ -22,10 +30,20 @@
 
     // Sincronizar búsqueda con el valor seleccionado
     watch(() => props.modelValue, (nuevoValor) => {
-        if (nuevoValor) {
+        /*if (nuevoValor) {
             const opcion = props.opciones.find(o => o.valor === nuevoValor)
             busqueda.value = opcion ? opcion.texto : ''
         } else {
+            busqueda.value = ''
+        }*/
+        if (nuevoValor) {
+            const opcion = props.opciones.find(o => o.valor === nuevoValor)
+            if (opcion) {
+            textoSeleccionado.value = opcion.texto
+            busqueda.value = opcion.texto
+            }
+        } else {
+            textoSeleccionado.value = ''
             busqueda.value = ''
         }
     }, { immediate: true })
@@ -50,7 +68,10 @@
     })
 
     const abrir = () => {
-        estaAbierto.value = true
+        //estaAbierto.value = true
+        if (!props.disabled) {
+            estaAbierto.value = true
+        }
     }
 
     const cerrar = () => {
@@ -116,21 +137,21 @@
         @keydown.escape="cerrar"
       >
       
-      <button v-if="modelo" type="button" class="btn-limpiar" @click="limpiar">×</button>
+      <button v-if="modelValue" type="button" class="btn-limpiar" @click="limpiar">×</button>
       
       <ul v-if="estaAbierto && opcionesFiltradas.length > 0" class="dropdown">
         <li
           v-for="opcion in opcionesFiltradas"
           :key="opcion.valor"
           class="dropdown-item"
-          :class="{ seleccionado: opcion.valor === modelo }"
+          :class="{ seleccionado: opcion.valor === modelValue }"
           @mousedown.prevent="seleccionar(opcion.valor)"
         >
           {{ opcion.texto }}
         </li>
       </ul>
       
-      <div v-if="estaAbierto && opcionesFiltradas.length === 0 && busqueda" class="dropdown-empty">
+      <div v-if="creatable && estaAbierto && opcionesFiltradas.length === 0 && busqueda" class="dropdown-empty">
         <button type="button" class="btn-crear" @mousedown.prevent="crearNuevo">
           + Crear "{{ busqueda }}"
         </button>
@@ -141,7 +162,7 @@
 
 <style scoped>
     .select-creatable {
-        margin-bottom: 20px;
+        /* margin-bottom: 20px; */
     }
 
     .select-label {
@@ -207,9 +228,10 @@
     }
 
     .dropdown-item {
-        padding: 10px 15px;
+        padding: 2px 10px;
         cursor: pointer;
         transition: background 0.2s;
+        font-size: 14px;
     }
 
     .dropdown-item:hover {

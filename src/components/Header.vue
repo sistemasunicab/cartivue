@@ -92,11 +92,11 @@
     }
 
     .logo {
-        width: 40%;
+        width: 50%;
     }
 
     .header-title {
-        font-size: 4rem;
+        font-size: 3rem;
         letter-spacing: 2px;
         color: white;
     }
@@ -109,7 +109,7 @@
     }
 
     .sello {
-        width: 50%;
+        width: 90px;
         object-fit: contain;
     }
 
@@ -141,14 +141,38 @@
     }
 
     .usuario-nombre {
-        font-size: 0.8rem;
+        font-size: 1rem;
     }
 
-    @media (max-width: 768px) {
-        .header-title {
-            font-size: 2rem;
+    @media (max-width: 412px) {
+        .btn-hamburguesa {
+            display: flex; /* Visible en móvil */
         }
 
+        .header {
+            padding-left: 60px; /* Espacio para el botón hamburguesa absoluto */
+            padding-right: 10px;
+            gap: 10px;
+        }
+
+        .logo {
+            width: 70px;
+        }
+
+        .header-title {
+            font-size: 20px;
+        }
+
+        .sello {
+            width: 70px;
+        }
+
+        .usuario-nombre {
+            font-size: 12px;
+        }
+    }
+
+    @media (min-width: 413px) and (max-width: 639px) {
         .btn-hamburguesa {
             display: flex; /* Visible en móvil */
         }
@@ -159,23 +183,67 @@
             gap: 10px;
         }
 
+        .logo {
+            width: 70px;
+        }
+
+        .header-title {
+            font-size: 30px;
+        }
+
+        .sello {
+            width: 80px;
+        }
+
         .usuario-nombre {
-            font-size: 0.6rem;
+            font-size: 18px;
         }
     }
 
-    @media (min-width: 768px) and (max-width: 991px) {
+    @media (min-width: 640px) and (max-width: 768px) {
+        .btn-hamburguesa {
+            display: flex; /* Visible en móvil */
+        }
+
+        .header {
+            padding-left: 60px; /* Espacio para el botón hamburguesa absoluto */
+            padding-right: 15px;
+            gap: 10px;
+        }
+
+        .logo {
+            width: 90px;
+        }
+
         .header-title {
             font-size: 3rem;
         }
 
+        .sello {
+            width: 90px;
+        }
+
         .usuario-nombre {
-            font-size: 0.7rem;
+            font-size: 1rem;
         }
     }
 
-    @media (min-width: 992px) and (max-width: 1399px) {
+    @media (min-width: 769px) {
+        .logo {
+            width: 50%;
+        }
 
+        .header-title {
+            font-size: 3rem;
+        }
+
+        .sello {
+            width: 90px;
+        }
+
+        .usuario-nombre {
+            font-size: 1rem;
+        }
     }
 
 </style>
