@@ -108,7 +108,7 @@
 
     const crearNuevo = () => {
         if (busqueda.value.trim()) {
-            emit('crear', busqueda.value.trim())
+            emit('crear', busqueda.value.trim().toUpperCase())
             estaAbierto.value = false
         }
     }

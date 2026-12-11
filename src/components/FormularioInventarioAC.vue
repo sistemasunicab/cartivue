@@ -4,6 +4,7 @@ import { apiPost } from '../services/api'
 import { useRoute } from 'vue-router'
 import TablaInventario from './TablaInventario.vue'
 import SelectPersonalizado from './SelectPersonalizado.vue'
+import ModalNuevoProducto from './ModalNuevoProducto.vue'
 
 const props = defineProps({
   usuarioNombre: String
@@ -11,6 +12,22 @@ const props = defineProps({
 
 const route = useRoute()
 const idClase = route.meta.idClase
+const modalAbierto = ref(false)
+
+const abrirModalProducto = () => {
+  if (!form.id_categoria) {
+    alert('Debe seleccionar una categoría antes de crear un producto')
+    return
+  }
+  modalAbierto.value = true
+}
+
+const onProductoCreado = (nuevoProducto) => {
+  productos.value.push(nuevoProducto)
+  form.id_producto = nuevoProducto.valor
+  form.id_ubicacion = nuevoProducto.id_ubicacion || null
+  form.codigo_producto = nuevoProducto.codigo_producto
+}
 
 defineEmits(['guardar', 'nuevo-producto'])
 
@@ -31,7 +48,8 @@ const form = reactive({
   cantidad: 1,
   precio: 0,
   id_ubicacion: null,
-  observaciones: ''
+  observaciones: '',
+  codigo_producto: ''
 })
 
 const registros = ref([])
@@ -189,6 +207,14 @@ const crearUbicacion = async (nombre) => {
   }
 }
 
+//Esto viene del modal
+const onUbicacionCreada = (nuevaUbicacion) => {
+  const existe = ubicaciones.value.find(u => u.valor === nuevaUbicacion.valor)
+  if (!existe) {
+    ubicaciones.value.push(nuevaUbicacion)
+  }
+}
+
 onMounted(async () => {
   try {
     const [resProv, resFormas, resCat, resUbi] = await Promise.all([
@@ -300,7 +326,7 @@ onMounted(async () => {
           />
         </div>
         <div class="celda">
-          <button type="button" class="btn-nuevo-producto" @click="$emit('nuevo-producto')">
+          <button type="button" class="btn-nuevo-producto" @click="abrirModalProducto">
             Nuevo producto
           </button>
         </div>
@@ -367,6 +393,14 @@ onMounted(async () => {
         Guardar
       </button>
     </div>
+
+    <ModalNuevoProducto
+      :visible="modalAbierto"
+      :id-categoria="form.id_categoria"
+      @cerrar="modalAbierto = false"
+      @producto-creado="onProductoCreado"
+      @ubicacion-creada="onUbicacionCreada"
+    />
   </div>
 </template>
 
