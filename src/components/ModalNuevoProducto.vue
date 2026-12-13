@@ -13,19 +13,21 @@ const emit = defineEmits(['cerrar', 'producto-creado', 'ubicacion-creada'])
 const form = reactive({
   producto: '',
   unidad: '',
-  id_ubicacion: null,
-  codigo_producto: ''
+  id_ubicacion: null
 })
 
-const consecutivo = ref(0)
+//const consecutivo = ref(0)
 const ubicaciones = ref([])
 
 const codProducto = computed(() => {
-  if (!props.idCategoria) return 'PRO_'
+  /*if (!props.idCategoria) return 'PRO_'
   if (!form.id_ubicacion || !consecutivo.value) {
     return `PRO_${props.idCategoria}_`
   }
-  return `PRO_${props.idCategoria}_${form.id_ubicacion}_${consecutivo.value}`
+  return `PRO_${props.idCategoria}_${form.id_ubicacion}_${consecutivo.value}`*/
+  if (!props.idCategoria) return 'PRO_'
+  if (!form.id_ubicacion) return `PRO_${props.idCategoria}_`
+  return `PRO_${props.idCategoria}_${form.id_ubicacion}_`
 })
 
 // Cargar consecutivo y ubicaciones al abrir el modal
@@ -35,7 +37,6 @@ watch(() => props.visible, async (nuevoValor) => {
     form.producto = ''
     form.unidad = ''
     form.id_ubicacion = null
-    form.codigo_producto = ''
 
     // Validar que haya categoría
     if (!props.idCategoria) {
@@ -44,22 +45,16 @@ watch(() => props.visible, async (nuevoValor) => {
       return
     }
 
-    // Cargar consecutivo y ubicaciones en paralelo
+    // Cargar ubicaciones
     try {
-      const [resMax, resUbi] = await Promise.all([
-        apiGet('max_id_producto.php'),
-        apiPost('listar_items.php', { tabla: 'tbl_ubicaciones' })
-      ])
-
-      if (resMax && resMax.status === 'success') {
-        consecutivo.value = (resMax.max_id || 0) + 1
-      }
-
+      const resUbi = await apiPost('listar_items.php', { tabla: 'tbl_ubicaciones' })
       if (resUbi && resUbi.status === 'success') {
         ubicaciones.value = resUbi.items || []
+      } else {
+        console.error('Error en listar_items.php:', resUbi)
       }
     } catch (err) {
-      console.error('Error al cargar datos del modal:', err)
+      console.error('Error al cargar ubicaciones del modal:', err)
     }
   }
 })
@@ -100,8 +95,7 @@ const guardar = async () => {
       producto: form.producto.toUpperCase(),
       id_categoria: props.idCategoria,
       unidad: form.unidad.toUpperCase(),
-      id_ubicacion: form.id_ubicacion,
-      codigo: codProducto.value
+      id_ubicacion: form.id_ubicacion
     })
 
     if (data && data.status === 'success') {
@@ -148,7 +142,8 @@ const cerrar = () => {
           </div>
           <div class="celda">
             <label>Consecutivo:</label>
-            <input type="text" :value="consecutivo" class="input-text readonly" readonly>
+            <!--<input type="text" :value="consecutivo" class="input-text readonly" readonly>-->
+            <input type="text" value="Se asigna al guardar" class="input-text readonly" readonly>
           </div>
 
           <!-- Fila 2 -->
@@ -158,7 +153,7 @@ const cerrar = () => {
           </div>
           <div class="celda">
             <label>Unidad:</label>
-            <input type="text" v-model="form.unidad" class="input-text" placeholder="Ej: Cabeza, Kg, Litro">
+            <input type="text" v-model="form.unidad" class="input-text" placeholder="Ej: Kg, Litro">
           </div>
           <div class="celda">
             <label>Ubicación:</label>

@@ -7,7 +7,8 @@ import SelectPersonalizado from './SelectPersonalizado.vue'
 import ModalNuevoProducto from './ModalNuevoProducto.vue'
 
 const props = defineProps({
-  usuarioNombre: String
+  usuarioNombre: String,
+  idUsuario: String
 })
 
 const route = useRoute()
@@ -26,7 +27,6 @@ const onProductoCreado = (nuevoProducto) => {
   productos.value.push(nuevoProducto)
   form.id_producto = nuevoProducto.valor
   form.id_ubicacion = nuevoProducto.id_ubicacion || null
-  form.codigo_producto = nuevoProducto.codigo_producto
 }
 
 defineEmits(['guardar', 'nuevo-producto'])
@@ -48,8 +48,7 @@ const form = reactive({
   cantidad: 1,
   precio: 0,
   id_ubicacion: null,
-  observaciones: '',
-  codigo_producto: ''
+  observaciones: ''
 })
 
 const registros = ref([])
@@ -77,6 +76,8 @@ const cargarProductos = async (idCategoria) => {
     })
     if (data.status === 'success') {
       productos.value = data.items
+    } else {
+      productos.value = []
     }
   } catch (err) {
     console.error('Error al cargar productos:', err)
@@ -112,8 +113,36 @@ const onProductoChange = (idProducto) => {
 }
 
 const agregarRegistro = () => {
+  if (!form.tipo) {
+    alert('Debe seleccionar el tipo de movimiento')
+    return
+  }
+  if (!form.fecha) {
+    alert('Debe ingresar la fecha')
+    return
+  }
+  if (!form.factura?.trim()) {
+    alert('Debe ingresar la factura')
+    return
+  }
+  if (!form.id_proveedor) {
+    alert('Debe seleccionar un proveedor')
+    return
+  }
+  if (!form.id_forma_pago) {
+    alert('Debe seleccionar una forma de pago')
+    return
+  }
+  if (!form.id_categoria) {
+    alert('Debe seleccionar una categoría')
+    return
+  }
   if (!form.id_producto) {
     alert('Debe seleccionar un producto')
+    return
+  }
+  if (!form.id_ubicacion) {
+    alert('Debe seleccionar una ubicación')
     return
   }
   if (!form.cantidad || form.cantidad <= 0) {
@@ -121,21 +150,61 @@ const agregarRegistro = () => {
     return
   }
 
+  if (registros.value.length > 0) {
+    const base = registros.value[0]
+    const errores = []
+
+    if (form.tipo !== base.tipo) errores.push('Tipo')
+    if (form.fecha !== base.fecha) errores.push('Fecha')
+    if (form.factura.trim() !== base.factura) errores.push('Factura')
+    if (form.id_proveedor !== base.id_proveedor) errores.push('Proveedor')
+    if (form.id_forma_pago !== base.id_forma_pago) errores.push('Forma de pago')
+
+    if (errores.length > 0) {
+      alert(
+        'Todos los registros deben compartir el mismo encabezado.\n' +
+        'Campos modificados: ' + errores.join(', ') + '.\n' +
+        'Para cambiar el encabezado, elimine todos los registros primero.'
+      )
+      return
+    }
+  }
+
   const producto = productos.value.find(p => p.valor === form.id_producto)
-  const cantidadFinal = form.tipo === 'salida' ? -Math.abs(form.cantidad) : form.cantidad
+  const categoria = categorias.value.find(c => c.valor === form.id_categoria)
+  const ubicacion = ubicaciones.value.find(u => u.valor === form.id_ubicacion)
+  const proveedor = proveedores.value.find(p => p.valor === form.id_proveedor)
+  const formaPago = formasPago.value.find(f => f.valor === form.id_forma_pago)
+  const cantidadFinal = form.cantidad
 
   registros.value.push({
-    id_producto: form.id_producto,
-    producto: producto ? producto.texto : '',
+    // Encabezado
+    tipo: form.tipo,
+    fecha: form.fecha,
+    id_usuario: props.idUsuario,
     usuario: props.usuarioNombre,
+    factura: form.factura.trim(),
+    id_proveedor: form.id_proveedor,
+    proveedor: proveedor ? proveedor.texto : '',
+    id_forma_pago: form.id_forma_pago,
+    forma_pago: formaPago ? formaPago.texto : '',
+
+    // Detalle
+    id_producto: form.id_producto,
+    producto: producto.texto,
+    id_categoria: form.id_categoria,
+    categoria: categoria ? categoria.texto : '',
+    unidad: producto.unidad,
+    codigo_producto: producto.codigo_producto,
+    id_ubicacion: form.id_ubicacion,
+    ubicacion: ubicacion ? ubicacion.texto : '',
     cantidad: cantidadFinal,
     precio: form.precio,
-    fecha: form.fecha,
     observaciones: form.observaciones
   })
+  console.log(registros);
 
   form.id_producto = null
-  //form.id_categoria = null
   form.cantidad = 1
   form.precio = 0
   form.observaciones = ''
@@ -213,6 +282,78 @@ const onUbicacionCreada = (nuevaUbicacion) => {
   if (!existe) {
     ubicaciones.value.push(nuevaUbicacion)
   }
+}
+
+const validar = () => {
+  if (!form.tipo) {
+    alert('Debe seleccionar el tipo de movimiento (Entrada o Salida)')
+    return
+  }
+  if (!form.fecha) {
+    alert('Debe ingresar la fecha')
+    return
+  }
+  if (!form.factura?.trim()) {
+    alert('Debe ingresar el número de factura')
+    return
+  }
+  if (!form.id_proveedor) {
+    alert('Debe seleccionar un proveedor')
+    return
+  }
+  if (!form.id_forma_pago) {
+    alert('Debe seleccionar una forma de pago')
+    return
+  }
+
+  if (!form.id_categoria) {
+    alert('Debe seleccionar una categoría')
+    return
+  }
+  if (!form.id_producto) {
+    alert('Debe seleccionar un producto')
+    return
+  }
+  if (!form.id_ubicacion) {
+    alert('Debe seleccionar una ubicación')
+    return
+  }
+  if (!form.cantidad || form.cantidad <= 0) {
+    alert('La cantidad debe ser mayor a cero')
+    return
+  }
+  if (form.precio < 0) {
+    alert('El precio no puede ser negativo')
+    return
+  }
+  if (form.codigo_producto < 0) {
+    alert('El precio no puede ser negativo')
+    return
+  }
+
+  return true
+}
+
+const guardarInventario = () => {
+  // Primero valida. Si falla, se detiene.
+  //if (!validar()) return
+
+  // Si es válido, emite el evento
+  emit('guardar', {
+    tipo: form.tipo,
+    fecha: form.fecha,
+    id_usuario: props.idUsuario,
+    factura: form.factura.trim(),
+    id_proveedor: form.id_proveedor,
+    id_forma_pago: form.id_forma_pago,
+    registros: registros.value.map(r => ({
+      id_producto: r.id_producto,
+      id_usuario: r.id_usuario,
+      cantidad: r.cantidad,
+      precio: r.precio,
+      observaciones: r.observaciones || ''
+    }))
+  })
 }
 
 onMounted(async () => {
@@ -389,7 +530,7 @@ onMounted(async () => {
 
     <!-- Botón Guardar -->
     <div class="fila-guardar">
-      <button type="button" class="btn-guardar" @click="$emit('guardar', registros)">
+      <button type="button" class="btn-guardar"  @click="guardarInventario">
         Guardar
       </button>
     </div>

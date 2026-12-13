@@ -36,6 +36,7 @@
 
     const modo = ref('')
     const usuarioNombre = ref('')
+    const idUsuario = ref(null)
     const registrosConsultados = ref([])
 
     const cambiarModo = (nuevoModo) => {
@@ -61,9 +62,20 @@
     ]
     }
 
-    const guardarRegistros = (registros) => {
-        console.log('Registros a guardar:', registros)
-        // Aquí se enviarán al backend
+    const guardarRegistros = async (payload) => {
+        try {
+            const data = await apiPost('agregar_inventario_ac.php', payload)
+            
+            if (data && data.status === 'success') {
+                alert(data.mensaje)
+                modo.value = ''  // Vuelve al estado inicial (oculta el formulario)
+            } else {
+                alert(data?.mensaje || 'Error al guardar')
+            }
+        } catch (err) {
+            console.error('Error al guardar inventario:', err)
+            alert(err.message || 'Error al guardar')
+        }
     }
 
     const eliminarRegistroConsultado = (index) => {
@@ -77,9 +89,11 @@
 
     onMounted(() => {
         const datos = localStorage.getItem('usuario')
+        console.log(datos)
         if (datos) {
             const parsed = JSON.parse(datos)
             usuarioNombre.value = parsed.nombre || ''
+            idUsuario.value = parsed.id || null
         }
     })
 
@@ -99,6 +113,7 @@
         <FormularioInventarioAC 
         v-if="modo === 'crear'"
         :usuario-nombre="usuarioNombre"
+        :id-usuario="idUsuario"
         @guardar="guardarRegistros"
         @nuevo-producto="abrirModalProducto"
         />
