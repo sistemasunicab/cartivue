@@ -27,7 +27,7 @@ const routes = [
   {
     path: '/inventario/cultivos',
     name: 'InventarioCultivos',
-    component: () => import('../views/General.vue'),
+    component: () => import('../views/inventario/Cultivos.vue'),
     meta: {
       icono: '🌾',
       titulo: 'Gestión de inventarios de cultivos',

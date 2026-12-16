@@ -5,19 +5,21 @@ import { useRoute } from 'vue-router'
 import TablaInventario from './TablaInventario.vue'
 import SelectPersonalizado from './SelectPersonalizado.vue'
 import ModalNuevoProducto from './ModalNuevoProducto.vue'
+import { useNotification } from '../composables/useNotification'
 
 const props = defineProps({
   usuarioNombre: String,
-  idUsuario: String
+  idUsuario: [String, Number]
 })
 
 const route = useRoute()
 const idClase = route.meta.idClase
 const modalAbierto = ref(false)
+const { success, error, warning, info } = useNotification()
 
 const abrirModalProducto = () => {
   if (!form.id_categoria) {
-    alert('Debe seleccionar una categoría antes de crear un producto')
+    warning('Debe seleccionar una categoría antes de crear un producto')
     return
   }
   modalAbierto.value = true
@@ -29,7 +31,8 @@ const onProductoCreado = (nuevoProducto) => {
   form.id_ubicacion = nuevoProducto.id_ubicacion || null
 }
 
-defineEmits(['guardar', 'nuevo-producto'])
+//defineEmits(['guardar', 'nuevo-producto'])
+const emit = defineEmits(['guardar', 'nuevo-producto'])
 
 const proveedores = ref([])
 const formasPago = ref([])
@@ -114,39 +117,39 @@ const onProductoChange = (idProducto) => {
 
 const agregarRegistro = () => {
   if (!form.tipo) {
-    alert('Debe seleccionar el tipo de movimiento')
+    warning('Debe seleccionar el tipo de movimiento')
     return
   }
   if (!form.fecha) {
-    alert('Debe ingresar la fecha')
+    warning('Debe ingresar la fecha')
     return
   }
   if (!form.factura?.trim()) {
-    alert('Debe ingresar la factura')
+    warning('Debe ingresar la factura')
     return
   }
   if (!form.id_proveedor) {
-    alert('Debe seleccionar un proveedor')
+    warning('Debe seleccionar un proveedor')
     return
   }
   if (!form.id_forma_pago) {
-    alert('Debe seleccionar una forma de pago')
+    warning('Debe seleccionar una forma de pago')
     return
   }
   if (!form.id_categoria) {
-    alert('Debe seleccionar una categoría')
+    warning('Debe seleccionar una categoría')
     return
   }
   if (!form.id_producto) {
-    alert('Debe seleccionar un producto')
+    warning('Debe seleccionar un producto')
     return
   }
   if (!form.id_ubicacion) {
-    alert('Debe seleccionar una ubicación')
+    warning('Debe seleccionar una ubicación')
     return
   }
   if (!form.cantidad || form.cantidad <= 0) {
-    alert('La cantidad debe ser mayor a cero')
+    warning('La cantidad debe ser mayor a cero')
     return
   }
 
@@ -161,7 +164,7 @@ const agregarRegistro = () => {
     if (form.id_forma_pago !== base.id_forma_pago) errores.push('Forma de pago')
 
     if (errores.length > 0) {
-      alert(
+      warning(
         'Todos los registros deben compartir el mismo encabezado.\n' +
         'Campos modificados: ' + errores.join(', ') + '.\n' +
         'Para cambiar el encabezado, elimine todos los registros primero.'
@@ -202,7 +205,7 @@ const agregarRegistro = () => {
     precio: form.precio,
     observaciones: form.observaciones
   })
-  console.log(registros);
+  //console.log(registros);
 
   form.id_producto = null
   form.cantidad = 1
@@ -286,48 +289,48 @@ const onUbicacionCreada = (nuevaUbicacion) => {
 
 const validar = () => {
   if (!form.tipo) {
-    alert('Debe seleccionar el tipo de movimiento (Entrada o Salida)')
+    warning('Debe seleccionar el tipo de movimiento (Entrada o Salida)')
     return
   }
   if (!form.fecha) {
-    alert('Debe ingresar la fecha')
+    warning('Debe ingresar la fecha')
     return
   }
   if (!form.factura?.trim()) {
-    alert('Debe ingresar el número de factura')
+    warning('Debe ingresar el número de factura')
     return
   }
   if (!form.id_proveedor) {
-    alert('Debe seleccionar un proveedor')
+    warning('Debe seleccionar un proveedor')
     return
   }
   if (!form.id_forma_pago) {
-    alert('Debe seleccionar una forma de pago')
+    warning('Debe seleccionar una forma de pago')
     return
   }
 
   if (!form.id_categoria) {
-    alert('Debe seleccionar una categoría')
+    warning('Debe seleccionar una categoría')
     return
   }
   if (!form.id_producto) {
-    alert('Debe seleccionar un producto')
+    warning('Debe seleccionar un producto')
     return
   }
   if (!form.id_ubicacion) {
-    alert('Debe seleccionar una ubicación')
+    warning('Debe seleccionar una ubicación')
     return
   }
   if (!form.cantidad || form.cantidad <= 0) {
-    alert('La cantidad debe ser mayor a cero')
+    warning('La cantidad debe ser mayor a cero')
     return
   }
   if (form.precio < 0) {
-    alert('El precio no puede ser negativo')
+    warning('El precio no puede ser negativo')
     return
   }
   if (form.codigo_producto < 0) {
-    alert('El precio no puede ser negativo')
+    warning('El precio no puede ser negativo')
     return
   }
 
@@ -550,6 +553,9 @@ onMounted(async () => {
   display: flex;
   flex-direction: column;
   gap: 20px;
+  width: 100%;
+  max-width: 100vw;   /* límite absoluto al viewport, relativo, responsive */
+  overflow-x: hidden;
 }
 
 .seccion {
@@ -569,7 +575,7 @@ onMounted(async () => {
 
 .grid-form {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 20px 25px;
   align-items: end;
 }

@@ -24,24 +24,24 @@
         <tr>
           <th>Tipo</th>
           <th>Fecha</th>
-          <th>Usuario</th>
-          <th>Id Usuario</th>
+          <th>Producto</th>
+          <th>Id Producto</th>
+          <th>Cantidad</th>
+          <th>Precio</th>
+          <th>Cód Producto</th>
           <th>Factura</th>
           <th>Proveedor</th>
           <th>Id Proveedor</th>
           <th>Forma Pago</th>
           <th>Id Forma Pago</th>
-          <th>Producto</th>
-          <th>Id Producto</th>
-          <th>Cantidad</th>
           <th>Categoría</th>
           <th>Id Categoria</th>
           <th>Unidad</th>
           <th>Ubicación</th>
           <th>Id Ubicación</th>
-          <th>Precio</th>
-          <th>Cód Producto</th>
           <th>Observaciones</th>
+          <th>Usuario</th>
+          <th>Id Usuario</th>
           <th></th>
         </tr>
       </thead>
@@ -49,25 +49,26 @@
         <tr v-for="(reg, index) in registros" :key="index">
           <td>{{ reg.tipo }}</td>
           <td>{{ reg.fecha }}</td>
-          <td>{{ reg.usuario }}</td>
-          <td>{{ reg.id_usuario }}</td>
+          <td>{{ reg.producto }}</td>
+          <td>{{ reg.id_producto }}</td>
+          <td>{{ reg.cantidad }}</td>
+          <td>{{ reg.precio}}</td>
+          <td>{{ reg.codigo_producto }}</td>
+          
           <td>{{ reg.factura }}</td>
           <td>{{ reg.proveedor }}</td>
           <td>{{ reg.id_proveedor }}</td>
           <td>{{ reg.forma_pago }}</td>
           <td>{{ reg.id_forma_pago }}</td>
 
-          <td>{{ reg.producto }}</td>
-          <td>{{ reg.id_producto }}</td>
-          <td>{{ reg.cantidad }}</td>
           <td>{{ reg.categoria }}</td>
           <td>{{ reg.id_categoria}}</td>
           <td>{{ reg.unidad}}</td>
           <td>{{ reg.ubicacion }}</td>
           <td>{{ reg.id_ubicacion}}</td>
-          <td>{{ reg.precio}}</td>
-          <td>{{ reg.codigo_producto }}</td>
           <td>{{ reg.observaciones || '' }}</td>
+          <td>{{ reg.usuario }}</td>
+          <td>{{ reg.id_usuario }}</td>
           <td>
             <button class="btn-eliminar" @click="$emit('eliminar', index)" title="Eliminar">
               <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
@@ -86,19 +87,21 @@
 
 <style scoped>
     .tabla-container {
+        width: 100%;
+        max-width: 100%;    /* max, no min; relativo, no px */
         overflow-x: auto;
         border: 2px solid #2d5016;
         border-radius: 8px;
     }
 
     .tabla-inventario {
-        width: 100%;
+        width: max-content;
         border-collapse: collapse;
         font-size: 14px;
     }
 
     .tabla-inventario th {
-        background: #2d5016;
+        background: #31543C;
         color: white;
         padding: 12px 10px;
         text-align: left;

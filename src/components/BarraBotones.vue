@@ -3,7 +3,7 @@
     modo: {
         type: String,
         default: 'crear',
-        validator: (v) => ['crear', 'consultar'].includes(v)
+        validator: (v) => ['', 'crear', 'consultar'].includes(v)
     }
     })
 
