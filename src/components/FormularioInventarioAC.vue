@@ -51,7 +51,8 @@ const form = reactive({
   cantidad: 1,
   precio: 0,
   id_ubicacion: null,
-  observaciones: ''
+  observaciones: '',
+  id_marca: 0
 })
 
 const registros = ref([])
@@ -178,6 +179,7 @@ const agregarRegistro = () => {
   const ubicacion = ubicaciones.value.find(u => u.valor === form.id_ubicacion)
   const proveedor = proveedores.value.find(p => p.valor === form.id_proveedor)
   const formaPago = formasPago.value.find(f => f.valor === form.id_forma_pago)
+  const marca = 'NA'
   const cantidadFinal = form.cantidad
 
   registros.value.push({
@@ -201,6 +203,8 @@ const agregarRegistro = () => {
     codigo_producto: producto.codigo_producto,
     id_ubicacion: form.id_ubicacion,
     ubicacion: ubicacion ? ubicacion.texto : '',
+    id_marca: form.id_marca,
+    marca: marca,
     cantidad: cantidadFinal,
     precio: form.precio,
     observaciones: form.observaciones

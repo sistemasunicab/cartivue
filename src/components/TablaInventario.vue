@@ -39,6 +39,8 @@
           <th>Unidad</th>
           <th>Ubicación</th>
           <th>Id Ubicación</th>
+          <th>Marca</th>
+          <th>Id Marca</th>
           <th>Observaciones</th>
           <th>Usuario</th>
           <th>Id Usuario</th>
@@ -66,6 +68,8 @@
           <td>{{ reg.unidad}}</td>
           <td>{{ reg.ubicacion }}</td>
           <td>{{ reg.id_ubicacion}}</td>
+          <td>{{ reg.marca }}</td>
+          <td>{{ reg.id_marca}}</td>
           <td>{{ reg.observaciones || '' }}</td>
           <td>{{ reg.usuario }}</td>
           <td>{{ reg.id_usuario }}</td>

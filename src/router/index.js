@@ -60,10 +60,10 @@ const routes = [
   {
     path: '/inventario/maquinaria',
     name: 'InventarioMaquinaria',
-    component: () => import('../views/General.vue'),
+    component: () => import('../views/inventario/Maquinaria.vue'),
     meta: {
       icono: '🚜',
-      titulo: 'Gestión de inventarios de maquinaria',
+      titulo: 'Gestión de inventarios de maquinaria y herramientas',
       clase: 'MHR',
       idClase: 3
     }

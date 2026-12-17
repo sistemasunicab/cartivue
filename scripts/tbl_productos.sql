@@ -1,3 +1,4 @@
+DROP TABLE IF EXISTS tbl_inventarios_ac;
 DROP TABLE IF EXISTS tbl_productos;
 
 CREATE TABLE tbl_productos (
@@ -8,7 +9,7 @@ CREATE TABLE tbl_productos (
   unidad varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_spanish_ci NOT NULL,
   producto varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_spanish_ci NOT NULL,
   CONSTRAINT fk_tbl_productos_tbl_categorias FOREIGN KEY (id_categoria) REFERENCES tbl_categorias (id),
-  CONSTRAINT fk_tbl_productos_tbl_ubicaciones FOREIGN KEY (id_ubicacion) REFERENCES tbl_categorias (id)
+  CONSTRAINT fk_tbl_productos_tbl_ubicaciones FOREIGN KEY (id_ubicacion) REFERENCES tbl_ubicaciones (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_spanish_ci;
 
 INSERT INTO tbl_productos (id_categoria, id_ubicacion, codigo_producto, unidad, producto) VALUES 
