@@ -30,8 +30,8 @@
           <th>Precio</th>
           <th>Cód Producto</th>
           <th>Factura</th>
-          <th>Proveedor</th>
-          <th>Id Proveedor</th>
+          <th>Proveedor / Cliente</th>
+          <th>Id Prov / Cli</th>
           <th>Forma Pago</th>
           <th>Id Forma Pago</th>
           <th>Categoría</th>
@@ -42,6 +42,7 @@
           <th>Marca</th>
           <th>Id Marca</th>
           <th>Observaciones</th>
+          <th>Fecha Vencimiento</th>
           <th>Usuario</th>
           <th>Id Usuario</th>
           <th></th>
@@ -71,6 +72,7 @@
           <td>{{ reg.marca }}</td>
           <td>{{ reg.id_marca}}</td>
           <td>{{ reg.observaciones || '' }}</td>
+          <td>{{ reg.fecha_vencimiento || '' }}</td>
           <td>{{ reg.usuario }}</td>
           <td>{{ reg.id_usuario }}</td>
           <td>

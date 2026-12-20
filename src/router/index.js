@@ -38,7 +38,7 @@ const routes = [
   {
     path: '/inventario/insumos-ganaderos',
     name: 'InventarioInsumosGanaderos',
-    component: () => import('../views/General.vue'),
+    component: () => import('../views/inventario/InsumosGanaderos.vue'),
     meta: {
       icono: '🐑',
       titulo: 'Gestión de inventarios de insumos ganaderos',
@@ -49,7 +49,7 @@ const routes = [
   {
     path: '/inventario/insumos-agricolas',
     name: 'InventarioInsumosAgricolas',
-    component: () => import('../views/General.vue'),
+    component: () => import('../views/inventario/InsumosAgricolas.vue'),
     meta: {
       icono: '🌱',
       titulo: 'Gestión de inventarios de insumos agrícolas',
@@ -82,7 +82,7 @@ const routes = [
   {
     path: '/inventario/insumos-mantenimiento',
     name: 'InventarioInsumosMantenimiento',
-    component: () => import('../views/General.vue'),
+    component: () => import('../views/inventario/InsumosMantenimiento.vue'),
     meta: {
       icono: '⚙️',
       titulo: 'Gestión de inventarios de insumos de mantenimiento',

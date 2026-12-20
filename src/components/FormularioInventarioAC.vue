@@ -52,7 +52,8 @@ const form = reactive({
   precio: 0,
   id_ubicacion: null,
   observaciones: '',
-  id_marca: 0
+  id_marca: 0,
+  fecha_vencimiento: ''
 })
 
 const registros = ref([])
@@ -435,7 +436,7 @@ onMounted(async () => {
           <input type="text" v-model="form.factura" class="input-text">
         </div>
         <div class="celda">
-          <label>Proveedor:</label>
+          <label>Proveedor / Cliente:</label>
           <SelectPersonalizado
             v-model="form.id_proveedor"
             :opciones="proveedores"

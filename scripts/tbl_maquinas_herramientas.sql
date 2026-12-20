@@ -27,3 +27,13 @@ INSERT INTO tbl_maquinas_herramientas (id_categoria, id_ubicacion, id_marca, cod
 ;
 
 UPDATE tbl_maquinas_herramientas SET codigo = CONCAT(codigo, id_categoria, "_", id_ubicacion, "_", id); 
+
+INSERT INTO tbl_maquinas_herramientas (id_categoria, id_ubicacion, id_marca, codigo, unidad, nombre, modelo, estado_conservacion) VALUES 
+(74, 6, 1, 'MHR_', 'KILO', 'ALAMBRE DE PÚAS', 'NA', 'NA'),
+(74, 13, 1, 'MHR_', 'M2', 'MALLA GALLINERO', 'NA', 'NA'),
+(75, 6, 1, 'MHR_', 'GALÓN', 'GASOLINA CORRIENTE', 'NA', 'NA'),
+(75, 6, 1, 'MHR_', 'GALÓN', 'ACPM', 'NA', 'NA')
+;
+
+UPDATE tbl_maquinas_herramientas SET codigo = CONCAT(codigo, id_categoria, "_", id_ubicacion, "_", id)
+WHERE codigo = 'MHR_';

@@ -182,7 +182,7 @@
 
     onMounted(() => {
         const datos = localStorage.getItem('usuario')
-        console.log(datos)
+        //console.log(datos)
         if (datos) {
             const parsed = JSON.parse(datos)
             usuarioNombre.value = parsed.nombre || ''

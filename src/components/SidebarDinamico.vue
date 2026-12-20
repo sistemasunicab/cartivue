@@ -43,7 +43,7 @@
 
         try {
             const data = await apiPost('listar_menus.php', idRol)
-            console.log('JSON recibido:', data)
+            //console.log('JSON recibido:', data)
 
             if (data.status === 'success') {
                 menus.value = data.menus

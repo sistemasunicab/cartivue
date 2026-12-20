@@ -55,7 +55,8 @@ const form = reactive({
   precio: 0,
   id_ubicacion: null,
   observaciones: '',
-  id_marca: null
+  id_marca: 0,
+  fecha_vencimiento: ''
 })
 
 const registros = ref([])
@@ -97,12 +98,6 @@ watch(() => form.id_categoria, async (nuevaCat) => {
   form.id_producto = null
   await cargarProductos(nuevaCat)
 })
-// Watch SIN async: usamos .then para evitar errores de update
-/*watch(() => form.id_categoria, (nuevaCat) => {
-  form.id_producto = null
-  form.precio = 0
-  cargarProductos(nuevaCat)
-})*/
 
 const onProductoChange = (idProducto) => {
   try {
@@ -145,7 +140,7 @@ const agregarRegistro = () => {
     return
   }
   if (!form.id_producto) {
-    warning('Debe seleccionar un producto')
+    warning('Debe seleccionar una máquina herramienta')
     return
   }
   if (!form.id_ubicacion) {
@@ -446,7 +441,7 @@ onMounted(async () => {
           <input type="text" v-model="form.factura" class="input-text">
         </div>
         <div class="celda">
-          <label>Proveedor:</label>
+          <label>Proveedor / Cliente:</label>
           <SelectPersonalizado
             v-model="form.id_proveedor"
             :opciones="proveedores"

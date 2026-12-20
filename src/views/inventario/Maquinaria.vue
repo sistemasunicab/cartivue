@@ -117,7 +117,7 @@
     const confirmarEliminar = async () => {
         if (!idAEliminar.value) return
         try {
-            const data = await apiPost('eliminar_inventario_ac.php', { id: idAEliminar.value })
+            const data = await apiPost('eliminar_inventario_mhr.php', { id: idAEliminar.value })
             if (data && data.status === 'success') {
                 mostrarModal.value = false
                 idAEliminar.value = null
@@ -183,7 +183,7 @@
 
     onMounted(() => {
         const datos = localStorage.getItem('usuario')
-        console.log(datos)
+        //console.log(datos)
         if (datos) {
             const parsed = JSON.parse(datos)
             usuarioNombre.value = parsed.nombre || ''

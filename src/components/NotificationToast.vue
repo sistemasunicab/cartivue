@@ -63,10 +63,10 @@ const { notifications, remove } = useNotification()
   width: 4px;
 }
 
-/*.toast-success::before { background: #31543C; }
+.toast-success::before { background: #1d8e41; }
 .toast-error::before { background: #dc3545; }
 .toast-warning::before { background: #f5b800; }
-.toast-info::before { background: #1a5276; }*/
+.toast-info::before { background: #156a9f; }
 
 /*.toast-icon {
   width: 28px;
