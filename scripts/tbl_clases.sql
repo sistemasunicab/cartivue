@@ -15,6 +15,6 @@ INSERT INTO tbl_clases (clase, descripcion) VALUES
 ('IA', 'INSUMOS AGRÍCOLAS'),
 ('IG', 'INSUMOS GANADEROS'),
 ('IM', 'INSUMOS MANTENIMIENTO'),
-('COM', 'COMPRAS'),
+('COM', 'COMPRAS Y GASTOS'),
 ('ING', 'INGRESOS')
 ;

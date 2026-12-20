@@ -93,22 +93,22 @@ const routes = [
   {
     path: '/compras',
     name: 'Compras',
-    //component: () => import('../views/Compras.vue'),
-    component: () => import('../views/General.vue'),
+    component: () => import('../views/Compras.vue'),
     meta: {
       icono: '🛒',
-      titulo: 'Gestión de compras y proveedores',
+      titulo: 'Gestión de compras y gastos',
       clase: 'COM',
       idClase: 7
     }
   },
   {
-    path: '/ventas',
-    name: 'Ventas',
-    component: () => import('../views/General.vue'),
+    path: '/ingresos',
+    name: 'Ingresos',
+    //component: () => import('../views/General.vue'),
+    component: () => import('../views/Ingresos.vue'),
     meta: {
       icono: '💰',
-      titulo: 'Gestión de ventas y clientes',
+      titulo: 'Gestión de ingresos',
       clase: 'ING',
       idClase: 8
     }

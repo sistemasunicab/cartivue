@@ -131,7 +131,7 @@ const agregarRegistro = () => {
     return
   }
   if (!form.id_proveedor) {
-    warning('Debe seleccionar un proveedor')
+    warning('Debe seleccionar un proveedor o cliente')
     return
   }
   if (!form.id_forma_pago) {
@@ -306,7 +306,7 @@ const validar = () => {
     return
   }
   if (!form.id_proveedor) {
-    warning('Debe seleccionar un proveedor')
+    warning('Debe seleccionar un proveedor o cliente')
     return
   }
   if (!form.id_forma_pago) {

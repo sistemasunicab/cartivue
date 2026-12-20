@@ -13,8 +13,8 @@ CREATE TABLE tbl_menus (
 -- Menús principales
 INSERT INTO tbl_menus (id_padre, nombre, ruta, icono, orden, activo) VALUES
 ( 0, 'Inventarios y almacenes', '', '📦', 1, 1),
-( 0, 'Compras y proveedores', '/compras', '🛒', 2, 1),
-( 0, 'Ventas y clientes', '/ventas', '💰', 3, 1);
+( 0, 'Compras y gastos', '/compras', '🛒', 2, 1),
+( 0, 'Ingresos', '/ingresos', '💰', 3, 1);
 
 -- Submenús de Inventarios
 INSERT INTO tbl_menus (id_padre, nombre, ruta, icono, orden, activo) VALUES

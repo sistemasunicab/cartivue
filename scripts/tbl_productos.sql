@@ -45,5 +45,16 @@ INSERT INTO tbl_productos (id_categoria, id_ubicacion, codigo_producto, unidad, 
 (43, 11, 'PRO_', 'UN', 'CANASTILLA PLÁSTICA')
 ;
 
+INSERT INTO tbl_productos (id_categoria, id_ubicacion, codigo_producto, unidad, producto) VALUES 
+(101, 6, 'PRO_', 'UN', 'RESMA PAPEL CARTA'),
+(101, 6, 'PRO_', 'UN', 'SILLAS DE ESCRITORIO'),
+(88, 6, 'PRO_', 'UN', 'AGRÓNOMO'),
+(88, 6, 'PRO_', 'UN', 'TOPÓGRAFO'),
+(88, 6, 'PRO_', 'UN', 'VETERINARIO'),
+(96, 6, 'PRO_', 'UN', 'CUMPLEAÑOS'),
+(96, 6, 'PRO_', 'UN', 'CAPACITACIÓN'),
+(96, 6, 'PRO_', 'UN', 'EVENTO INSTITUCIONAL')
+;
+
 UPDATE tbl_productos SET codigo_producto = CONCAT(codigo_producto, id_categoria, "_", id_ubicacion, "_", id) 
 WHERE codigo_producto = 'PRO_'; 
