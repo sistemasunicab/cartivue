@@ -18,3 +18,6 @@ INSERT INTO tbl_permisos (id_rol, id_menu, autorizado) VALUES
 -- Ejemplo: usuario estándar solo ve algunos
 -- INSERT INTO tbl_permisos (id_rol, id_menu) VALUES
 -- (2, 1), (2, 4), (2, 5), (2, 6), (2, 7);
+
+INSERT INTO tbl_permisos (id_rol, id_menu, autorizado) VALUES
+(1, 11, 1), (1, 12, 1), (1, 13, 1);

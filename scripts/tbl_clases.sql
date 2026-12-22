@@ -18,3 +18,8 @@ INSERT INTO tbl_clases (clase, descripcion) VALUES
 ('COM', 'COMPRAS Y GASTOS'),
 ('ING', 'INGRESOS')
 ;
+
+INSERT INTO tbl_clases (clase, descripcion) VALUES
+('NA', 'NA');
+
+UPDATE tbl_clases SET id = 0 WHERE clase = 'NA';

@@ -132,3 +132,8 @@ INSERT INTO tbl_categorias (id_clase, categoria) VALUES
 (8, 'TURISMO RURAL'),
 (8, 'VISITAS PEDAGÓGICAS')
 ;
+
+INSERT INTO tbl_categorias (id_clase, categoria) VALUES
+(0, 'NA');
+
+UPDATE tbl_categorias SET id = 0 WHERE categoria = 'NA';

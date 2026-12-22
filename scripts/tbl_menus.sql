@@ -1,3 +1,4 @@
+DROP TABLE IF EXISTS tbl_permisos;
 DROP TABLE IF EXISTS tbl_menus;
 
 CREATE TABLE tbl_menus (
@@ -24,4 +25,12 @@ INSERT INTO tbl_menus (id_padre, nombre, ruta, icono, orden, activo) VALUES
 (1, 'Insumos agrícolas', '/inventario/insumos-agricolas', '🌱', 4, 1),
 (1, 'Maquinaria', '/inventario/maquinaria', '🚜', 5, 1),
 (1, 'Herramientas', '/inventario/herramientas', '🔧', 6, 1),
-(1, 'Insumos mantenimiento', '/inventario/insumos-mantenimiento', '⚙️', 7, 1);
+(1, 'Insumos mantenimiento', '/inventario/insumos-mantenimiento', '⚙️', 7, 1)
+;
+
+INSERT INTO tbl_menus (id_padre, nombre, ruta, icono, orden, activo) VALUES
+(0, 'Historial animal', '', '🏷️', 4, 1);
+
+INSERT INTO tbl_menus (id_padre, nombre, ruta, icono, orden, activo) VALUES
+(11, 'Crear', '/historial/crear', '➕', 1, 1),
+(11, 'Detalle', '/historial/detalle', '📝', 2, 1);

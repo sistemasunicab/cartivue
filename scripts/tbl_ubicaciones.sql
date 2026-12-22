@@ -33,3 +33,8 @@ INSERT INTO tbl_ubicaciones (ubicacion) VALUES
 ('SENDEROS'),
 ('ZONASA VERDES')
 ;
+
+INSERT INTO tbl_ubicaciones (ubicacion) VALUES 
+('NA');
+
+UPDATE tbl_ubicaciones SET id = 0 WHERE ubicacion = 'NA';
