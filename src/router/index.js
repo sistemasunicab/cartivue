@@ -116,8 +116,8 @@ const routes = [
   {
     path: '/historial/crear',
     name: 'CrearHistorial',
-    //component: () => import('../views/historial/Crear.vue'),
-    component: () => import('../views/General.vue'),
+    component: () => import('../views/historial/Crear.vue'),
+    //component: () => import('../views/General.vue'),
     meta: {
       icono: '➕',
       titulo: 'Crear historial de animales',
@@ -128,8 +128,8 @@ const routes = [
   {
     path: '/historial/detalle',
     name: 'DetalleHistorial',
-    //component: () => import('../views/historial/Detalle.vue'),
-    component: () => import('../views/General.vue'),
+    component: () => import('../views/historial/Detalle.vue'),
+    //component: () => import('../views/General.vue'),
     meta: {
       icono: '📝',
       titulo: 'Detalle historial de animales',

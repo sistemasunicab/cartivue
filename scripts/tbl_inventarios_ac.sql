@@ -17,3 +17,14 @@ CREATE TABLE tbl_inventarios_ac (
   CONSTRAINT fk_tbl_inventarios_ac_tbl_proveedores FOREIGN KEY (id_proveedor) REFERENCES tbl_proveedores (id),
   CONSTRAINT fk_tbl_inventarios_ac_tbl_formas_pago FOREIGN KEY (id_forma_pago) REFERENCES tbl_formas_pago (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_spanish_ci;
+
+ALTER TABLE tbl_inventarios_ac ADD COLUMN nombre varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_spanish_ci NOT NULL DEFAULT 'NA';
+
+INSERT INTO tbl_inventarios_ac (id_producto, id_usuario, id_proveedor, id_forma_pago, tipo, factura, 
+cantidad, precio, observaciones, fecha, nombre) VALUES 
+(0, 1, 1, 2, 'NA', 'NA', 0, 0, '', '2026-12-01', 'NA');
+
+UPDATE tbl_inventarios_ac SET id = 0 WHERE id_producto = 0;
+
+ALTER TABLE tbl_inventarios_ac
+  MODIFY id int UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=1;

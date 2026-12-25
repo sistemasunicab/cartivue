@@ -53,7 +53,8 @@ const form = reactive({
   id_ubicacion: null,
   observaciones: '',
   id_marca: 0,
-  fecha_vencimiento: ''
+  fecha_vencimiento: '',
+  nombre: 'NA'
 })
 
 const registros = ref([])
@@ -208,7 +209,8 @@ const agregarRegistro = () => {
     marca: marca,
     cantidad: cantidadFinal,
     precio: form.precio,
-    observaciones: form.observaciones
+    observaciones: form.observaciones,
+    nombre: form.nombre.toUpperCase()
   })
   //console.log(registros);
 
@@ -216,6 +218,7 @@ const agregarRegistro = () => {
   form.cantidad = 1
   form.precio = 0
   form.observaciones = ''
+  form.nombre = 'NA'
 }
 
 const eliminarRegistro = (index) => {
@@ -359,7 +362,8 @@ const guardarInventario = () => {
       id_usuario: r.id_usuario,
       cantidad: r.cantidad,
       precio: r.precio,
-      observaciones: r.observaciones || ''
+      observaciones: r.observaciones || '',
+      nombre: r.nombre || ''
     }))
   })
 }
@@ -512,6 +516,10 @@ onMounted(async () => {
         <div class="celda">
           <label>Cod Producto:</label>
           <input type="text" :value="codigoProducto" class="input-text readonly" readonly>
+        </div>
+        <div class="celda">
+          <label>Nombre:</label>
+          <input type="text" v-model="form.nombre" class="input-text">
         </div>
         <div class="celda celda-ancha">
           <label>Observaciones:</label>

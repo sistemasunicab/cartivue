@@ -26,6 +26,7 @@
           <th>Fecha</th>
           <th>Producto</th>
           <th>Id Producto</th>
+          <th>Nombre</th>
           <th>Cantidad</th>
           <th>Precio</th>
           <th>Cód Producto</th>
@@ -54,6 +55,7 @@
           <td>{{ reg.fecha }}</td>
           <td>{{ reg.producto }}</td>
           <td>{{ reg.id_producto }}</td>
+          <td>{{ reg.nombre }}</td>
           <td>{{ reg.cantidad }}</td>
           <td>{{ reg.precio}}</td>
           <td>{{ reg.codigo_producto }}</td>

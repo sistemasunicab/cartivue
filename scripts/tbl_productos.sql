@@ -60,6 +60,6 @@ UPDATE tbl_productos SET codigo_producto = CONCAT(codigo_producto, id_categoria,
 WHERE codigo_producto = 'PRO_'; 
 
 INSERT INTO tbl_productos (id_categoria, id_ubicacion, codigo_producto, unidad, producto) VALUES 
-(0, 0, 'NA', 'NA', 'NA');
+(3, 0, 'NA', 'NA', 'NA');
 
 UPDATE tbl_productos SET id = 0 WHERE producto = 'NA';

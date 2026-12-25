@@ -28,15 +28,17 @@
     const estaAbierto = ref(false)
     const textoSeleccionado = ref('') // Guarda el texto de la opción seleccionada
 
+    //QUÉ PASA CUANDO SE SELECCIONA UNA OPCIÓN
+    //const seleccionar = (valor) => { ... MAS ABAJO
+    //1. seleccionar(0) se ejecuta → pone textoSeleccionado = 'NA' y busqueda = 'NA'
+    //2. El emit('update:modelValue', 0) hace que el padre actualice form.id_madre = 0
+    //3. El padre le devuelve 0 al prop modelValue → se dispara el watch. 
+    //watch(() => props.modelValue, (nuevoValor) => { ... SIGUIENTE
+    
     // Sincronizar búsqueda con el valor seleccionado
     watch(() => props.modelValue, (nuevoValor) => {
-        /*if (nuevoValor) {
-            const opcion = props.opciones.find(o => o.valor === nuevoValor)
-            busqueda.value = opcion ? opcion.texto : ''
-        } else {
-            busqueda.value = ''
-        }*/
-        if (nuevoValor) {
+        //if (nuevoValor) {
+        if (nuevoValor !== null && nuevoValor !== undefined && nuevoValor !== '') {
             const opcion = props.opciones.find(o => o.valor === nuevoValor)
             if (opcion) {
             textoSeleccionado.value = opcion.texto
@@ -50,7 +52,8 @@
 
     // Si cambian las opciones (después de crear una nueva), actualizar el texto
     watch(() => props.opciones, () => {
-        if (props.modelValue) {
+        //if (props.modelValue) {
+        if (props.modelValue !== null && props.modelValue !== undefined && props.modelValue !== '') {
             const opcion = props.opciones.find(o => o.valor === props.modelValue)
             if (opcion && opcion.texto !== textoSeleccionado.value) {
             textoSeleccionado.value = opcion.texto
@@ -78,8 +81,9 @@
         setTimeout(() => {
             estaAbierto.value = false
             // Restaurar el texto seleccionado si el usuario no eligió nada nuevo
-            if (props.modelValue && textoSeleccionado.value) {
-            busqueda.value = textoSeleccionado.value
+            //if (props.modelValue && textoSeleccionado.value) {
+            if (props.modelValue !== null && props.modelValue !== undefined && props.modelValue !== '' && textoSeleccionado.value) {
+                busqueda.value = textoSeleccionado.value
             }
         }, 200)
     }
@@ -89,6 +93,9 @@
     }
 
     const seleccionar = (valor) => {
+        //Esto le avisa al padre que el componente cambió
+        //y le envía el nuevo valor que el padre actualiza
+        //a través de la directiva v-model
         emit('update:modelValue', valor)
         const opcion = props.opciones.find(o => o.valor === valor)
         if (opcion) {
@@ -137,7 +144,8 @@
         @keydown.escape="cerrar"
       >
       
-      <button v-if="modelValue" type="button" class="btn-limpiar" @click="limpiar">×</button>
+      <!-- <button v-if="modelValue" type="button" class="btn-limpiar" @click="limpiar">×</button> -->
+      <button v-if="modelValue !== null && modelValue !== undefined && modelValue !== ''" type="button" class="btn-limpiar" @click="limpiar">×</button>
       
       <ul v-if="estaAbierto && opcionesFiltradas.length > 0" class="dropdown">
         <li
