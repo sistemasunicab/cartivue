@@ -126,13 +126,37 @@ const routes = [
     }
   },
   {
-    path: '/historial/detalle',
-    name: 'DetalleHistorial',
-    component: () => import('../views/historial/Detalle.vue'),
+    path: '/historial/detalleN',
+    name: 'DetalleNacimientos',
+    component: () => import('../views/historial/DetalleN.vue'),
     //component: () => import('../views/General.vue'),
     meta: {
       icono: '📝',
-      titulo: 'Detalle historial de animales',
+      titulo: 'Detalle nacimientos de animales',
+      clase: 'A',
+      idClase: 1
+    }
+  },
+  {
+    path: '/historial/detalleP',
+    name: 'DetallePartos',
+    component: () => import('../views/historial/DetalleP.vue'),
+    //component: () => import('../views/General.vue'),
+    meta: {
+      icono: '✨',
+      titulo: 'Detalle partos de animales',
+      clase: 'A',
+      idClase: 1
+    }
+  },
+  {
+    path: '/historial/detalleM',
+    name: 'DetalleMedicamentos',
+    component: () => import('../views/historial/DetalleM.vue'),
+    //component: () => import('../views/General.vue'),
+    meta: {
+      icono: '🩺',
+      titulo: 'Detalle medicamentos',
       clase: 'A',
       idClase: 1
     }

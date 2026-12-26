@@ -1,16 +1,14 @@
 <script setup>
 import { ref, reactive, computed, watch, onMounted } from 'vue'
-import { apiPost } from '../services/api'
+import { apiGet, apiPost } from '../services/api'
 import { useRoute } from 'vue-router'
-import { useNotification } from '../composables/useNotification'
 import TablaHistorialDetalleN from './TablaHistorialDetalleN.vue'
+import SelectPersonalizado from './SelectPersonalizado.vue'
+import { useNotification } from '../composables/useNotification'
 
-//Esto llega cuando se llama al componente en el padre (Detalle.vue)
 const props = defineProps({
   usuarioNombre: String,
-  idUsuario: [String, Number],
-  idAnimal: [String, Number],
-  animal: String
+  idUsuario: [String, Number]
 })
 
 const route = useRoute()
@@ -18,19 +16,28 @@ const idClase = route.meta.idClase
 const { success, error, warning, info } = useNotification()
 
 //defineEmits(['guardar', 'nuevo-producto'])
-const emit = defineEmits(['guardar', 'nuevo-producto'])
+const emit = defineEmits(['guardar'])
+
+const animales = ref([])
 
 const form = reactive({
   fecha: new Date().toISOString().split('T')[0],
   fecha_nacimiento: new Date().toISOString().split('T')[0],
   peso_nacimiento: '0',
   fecha_sacrificio: '',
+  id_historial: null,
+  animal: '',
   observaciones: ''
 })
 
 const registros = ref([])
 
 const agregarRegistro = () => {
+  if (!form.id_historial) {
+    warning('Debe seleccionar un animal')
+    return
+  }
+
   if (!form.fecha_nacimiento) {
     warning('Debe ingresar la fecha de nacimiento')
     return
@@ -82,10 +89,32 @@ const agregarRegistro = () => {
     }
   }
 
+  if (form.fecha_sacrificio != '' && form.fecha_nacimiento > form.fecha_sacrificio) {
+      warning('La fecha de nacimiento no puede ser mayor que la fecha de sacrificio')
+      return
+  }
+
+  const animal = animales.value.find(a => a.valor === form.id_historial)
+  
+  if (registros.value.length > 0) {
+    const base = registros.value[0]
+    const errores = []
+
+    if (form.fecha_nacimiento == base.fecha_nacimiento) errores.push('Fecha nacimiento')
+    if (form.id_historial == base.id_historial) errores.push('Animal')
+    
+    if (errores.length > 0) {
+      warning(
+        'Ya existe un registro para el animal ' + animal.texto + '\n' +
+        'y la misma fecha de nacimiento: ' + form.fecha_nacimiento + '.'
+      )
+      return
+    }
+  }
+  
   registros.value.push({
-    // Detalle
-    animal: props.animal,
-    id_historial: props.idAnimal,
+    animal: animal.texto,
+    id_historial: form.id_historial,
     usuario: props.usuarioNombre,
     id_usuario: props.idUsuario,
     fecha_nacimiento: form.fecha_nacimiento,
@@ -98,49 +127,73 @@ const agregarRegistro = () => {
 
   form.peso_nacimiento = '0'
   form.fecha_sacrificio = ''
-  form.observaciones = ''  
+  form.observaciones = ''
 }
 
 const eliminarRegistro = (index) => {
   registros.value.splice(index, 1)
 }
 
-const guardarInventario = () => {
-  // Primero valida. Si falla, se detiene.
-  //if (!validar()) return
-
-  // Si es válido, emite el evento
+const guardarNacimiento = () => {
   emit('guardar', {
-    fecha: form.fecha,
-    id_usuario: props.idUsuario,
-    factura: form.factura.trim(),
-    id_proveedor: form.id_proveedor,
-    id_forma_pago: form.id_forma_pago,
     registros: registros.value.map(r => ({
-      id_producto: r.id_producto,
+      id_historial: r.id_historial,
       id_usuario: r.id_usuario,
-      cantidad: r.cantidad,
-      precio: r.precio,
+      fecha_nacimiento: r.fecha_nacimiento,
+      peso_nacimiento: r.peso_nacimiento,
+      fecha_sacrificio: r.fecha_sacrificio,
       observaciones: r.observaciones || '',
-      nombre: r.nombre || ''
+      fecha: r.fecha,
     }))
   })
 }
 
 onMounted(async () => {
-  
+  try {
+      const [resProd] = await Promise.all([
+      apiGet('listar_animales_historial.php'),
+      ])
+
+      if (resProd.status === 'success') {
+      animales.value = resProd.items || []
+      //padres.value = resProd.items || []
+      //madres.value = resProd.items || []
+      }
+
+  } catch (err) {
+      console.error('Error al cargar selects:', err)
+  }
 })
 </script>
 
 <template>
   <div class="formulario-inventario">
-    <!-- Sección verde -->
-    <div class="seccion seccion-producto">
+    <!-- Sección beige: Datos generales -->
+    <div class="seccion seccion-general">
       <div class="grid-form">
+        <div class="celda">
+          <label>Fecha:</label>
+          <input type="date" v-model="form.fecha" class="input-text">
+        </div>
         <div class="celda">
           <label>Usuario:</label>
           <input type="text" :value="usuarioNombre" class="input-text readonly" readonly>
         </div>
+        <div class="celda celda-ancha">
+          <label>Animal:</label>
+          <SelectPersonalizado
+              v-model="form.id_historial"
+              :opciones="animales"
+              :placeholder="'Seleccione animal'"
+              :creatable="false"
+          />
+        </div>
+      </div>
+    </div>
+
+    <!-- Sección verde: Datos del producto -->
+    <div class="seccion seccion-producto">
+      <div class="grid-form">
         <div class="celda">
           <label>Fecha Nacimiento:</label>
           <input type="date" v-model="form.fecha_nacimiento" class="input-text">
@@ -178,11 +231,10 @@ onMounted(async () => {
 
     <!-- Botón Guardar -->
     <div class="fila-guardar">
-      <button type="button" class="btn-guardar"  @click="guardarInventario">
+      <button type="button" class="btn-guardar"  @click="guardarNacimiento">
         Guardar
       </button>
     </div>
-
   </div>
 </template>
 
@@ -401,6 +453,10 @@ onMounted(async () => {
 .celda :deep(.select-input:focus) {
   outline: none;
   border-color: #2d5016;
+}
+
+.celda-ancha :deep(.select-creatable) {
+  flex: 1;
 }
 
 @media (max-width: 768px) {

@@ -2,15 +2,15 @@
     import { ref, reactive, onMounted } from 'vue'
     import { apiGet, apiPost } from '../../services/api'
     import HeaderModule from '../../components/HeaderModule.vue'
-    import BarraBotonesHistorial from '../../components/BarraBotonesHistorial.vue'
+    import BarraBotones from '../../components/BarraBotones.vue'
+    import FormularioHistorialDetalleM from '../../components/FormularioHistorialDetalleM.vue'
+    import TablaHistorialDetalleM from '../../components/TablaHistorialDetalleM.vue'
     import ModalConfirmacion from '../../components/ModalConfirmacion.vue'
+    import ModalEditarMedicamento from '../../components/ModalEditarMedicamento.vue'
     import { useNotification } from '../../composables/useNotification'
     import { useRoute } from 'vue-router'
-    import SelectPersonalizado from '../../components/SelectPersonalizado.vue'
-    import FormularioHistorialDetalleN from '../../components/FormularioHistorialDetalleN.vue'
 
     const modo = ref('')
-    const modoSecundario = ref('')
     const usuarioNombre = ref('')
     const idUsuario = ref(null)
     const route = useRoute()
@@ -22,42 +22,36 @@
     const idAEliminar = ref(null)
     const mensajeEliminar = ref('')
 
+    // Estado de edición
+    const modalEditarVisible = ref(false)
+    const registroAEditando = ref(null)
+
     // Estado de consulta
+    const fechaInicio = ref('')
+    const fechaFin = ref('')
     const paginaActual = ref(1)
     const totalPaginas = ref(0)
     const cargando = ref(false)
     const exportando = ref(false)
 
-    const animales = ref([])
-
-    const form = reactive({
-        id_historial: null,
-        animal: ''
-    })
-
     const cambiarModo = (nuevoModo) => {
         modo.value = nuevoModo
-    }
-
-    const cambiarModoSecundario = (nuevoModo) => {
-        if (!form.id_historial) {
-            warning('Debe seleccionar un animal')
-            return
-        }
-
-        const animal = animales.value.find(a => a.valor === form.id_historial)
-        form.animal = animal.texto
-        modoSecundario.value = nuevoModo
-        if (nuevoModo === 'nacimientos') {
+        if (nuevoModo === 'consultar') {
+            // Default: últimos 30 días
+            const hoy = new Date()
+            const hace30 = new Date()
+            hace30.setDate(hoy.getDate() - 30)
+            fechaFin.value = hoy.toISOString().split('T')[0]
+            fechaInicio.value = hace30.toISOString().split('T')[0]
             paginaActual.value = 1
 
-            //cargarRegistrosNacimientos()
+            cargarRegistros()
         }
     }
 
     const cargarRegistros = async () => {
-        // Validaciones en el frontend antes de llamar al endpoint
-        /*if (!fechaInicio.value || !fechaFin.value) {
+    // Validaciones en el frontend antes de llamar al endpoint
+        if (!fechaInicio.value || !fechaFin.value) {
             warning('Debe seleccionar la fecha de inicio y la fecha de fin')
             return
         }
@@ -69,13 +63,15 @@
         if (diffDias > 90) {
             warning('El rango de fechas no puede superar los 90 días')
             return
-        }*/
+        }
 
         cargando.value = true
         try {
-            const data = await apiPost('listar_nacimientos.php', {
-                id_historial: fechaInicio.value,
-                pagina: paginaActual.value
+            const data = await apiPost('listar_medicamentos.php', {
+                fecha_inicio: fechaInicio.value,
+                fecha_fin: fechaFin.value,
+                pagina: paginaActual.value,
+                idClase: idClase
             })
 
             if (data && data.status === 'success') {
@@ -94,17 +90,16 @@
 
     const guardarRegistros = async (payload) => {
         try {
-            console.log(payload)
-            const data = await apiPost('agregar_historial.php', payload)
+            const data = await apiPost('agregar_medicamentos.php', payload)
             
             if (data && data.status === 'success') {
                 success(data.mensaje)
-                modo.value = 'crear'  // Vuelve al estado inicial (oculta el formulario)
+                modo.value = ''  // Vuelve al estado inicial (oculta el formulario)
             } else {
                 error(data?.mensaje || 'Error al guardar')
             }
         } catch (err) {
-            console.error('Error al guardar historial:', err)
+            console.error('Error al guardar historial de medicamentos:', err)
             error(err.message || 'Error al guardar')
         }
     }
@@ -119,14 +114,14 @@
         const reg = registrosConsultados.value[index]
         if (!reg) return
         idAEliminar.value = reg.id
-        mensajeEliminar.value = `¿Está seguro de eliminar el registro de inventario ${reg.producto}, con cantidad de ${reg.cantidad}, precio de ${reg.precio} y fecha ${reg.fecha}?`
+        mensajeEliminar.value = `¿Está seguro de eliminar el registro de medicamento del animal ${reg.animal}, con fecha ${reg.fecha}?`
         mostrarModal.value = true
     }
 
     const confirmarEliminar = async () => {
         if (!idAEliminar.value) return
         try {
-            const data = await apiPost('eliminar_inventario_ac.php', { id: idAEliminar.value })
+            const data = await apiPost('eliminar_medicamento.php', { id: idAEliminar.value })
             if (data && data.status === 'success') {
                 mostrarModal.value = false
                 idAEliminar.value = null
@@ -159,7 +154,7 @@
         exportando.value = true
 
         try {
-            const response = await fetch(`${import.meta.env.VITE_API_BASE}/exportar_hitorial.php`, {
+            const response = await fetch(`${import.meta.env.VITE_API_BASE}/exportar_medicamentos.php`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -178,7 +173,7 @@
             const url = URL.createObjectURL(blob)
             const link = document.createElement('a')
             link.href = url
-            link.download = `Inventario_animales_${fechaInicio.value}_a_${fechaFin.value}.xls`
+            link.download = `Medicamentos_animales_${fechaInicio.value}_a_${fechaFin.value}.xls`
             link.click()
             URL.revokeObjectURL(url)
 
@@ -190,28 +185,39 @@
         }
     }
 
-    onMounted(async () => {
+    // Edición
+    const pedirEditar = (reg) => {
+        registroAEditando.value = reg
+        modalEditarVisible.value = true
+    }
+
+    const cerrarEditar = () => {
+        modalEditarVisible.value = false
+        registroAEditando.value = null
+    }
+
+    const confirmarEditar = async (payload) => {
+        try {
+            const data = await apiPost('editar_medicamentos.php', payload)
+            if (data && data.status === 'success') {
+                success(data.mensaje || 'Registro actualizado')
+                cerrarEditar()
+                cargarRegistros()
+            } else {
+                error(data?.mensaje || 'Error al actualizar')
+            }
+        } catch (err) {
+            error(err.message || 'Error al actualizar')
+        }
+    }
+
+    onMounted(() => {
         const datos = localStorage.getItem('usuario')
         //console.log(datos)
         if (datos) {
             const parsed = JSON.parse(datos)
             usuarioNombre.value = parsed.nombre || ''
             idUsuario.value = parsed.id || null
-        }
-
-        try {
-            const [resProd] = await Promise.all([
-            apiGet('listar_animales_historial.php'),
-            ])
-
-            if (resProd.status === 'success') {
-            animales.value = resProd.items || []
-            //padres.value = resProd.items || []
-            //madres.value = resProd.items || []
-            }
-
-        } catch (err) {
-            console.error('Error al cargar selects:', err)
         }
     })
 
@@ -221,40 +227,79 @@
     <div class="view-container">
         <HeaderModule />
 
-        <BarraBotonesHistorial 
+        <BarraBotones 
         :modo="modo" 
         @cambiar-modo="cambiarModo" 
         />
 
+        <div class="contenedor-formulario" v-if="modo === 'crear'">
+            <FormularioHistorialDetalleM 
+                :usuario-nombre="usuarioNombre"
+                :id-usuario="idUsuario"
+                @guardar="guardarRegistros"
+            />
+        </div>
+
         <!-- Solo aparece si se hizo clic en Consultar -->
-        <div v-if="modo === 'consultar-n'" class="seccion-consulta">
+        <div v-else-if="modo === 'consultar'" class="seccion-consulta">
             <!-- Filtro de fechas -->
             <div class="filtros-consulta">
                 <div class="filtro-campo">
-                    <label>Animal:</label>
-                    <SelectPersonalizado
-                        v-model="form.id_historial"
-                        :opciones="animales"
-                        :placeholder="'Seleccione animal'"
-                        :creatable="false"
-                    />
+                    <label>Desde:</label>
+                    <input type="date" v-model="fechaInicio" class="input-fecha">
                 </div>
                 <div class="filtro-campo">
-                    <button class="btn-consultar" @click="cambiarModoSecundario('nacimientos')" :disabled="cargando">
-                        {{ cargando ? 'Consultando...' : 'Consultar nacimientos' }}
-                    </button>
+                    <label>Hasta:</label>
+                    <input type="date" v-model="fechaFin" class="input-fecha">
                 </div>
+                <button class="btn-consultar" @click="cargarRegistros" :disabled="cargando">
+                    {{ cargando ? 'Consultando...' : 'Filtrar por rango de fechas' }}
+                </button>
+                <button class="btn-exportar" @click="exportarExcel" :disabled="exportando">
+                    {{ exportando ? 'Generando...' : 'Exportar a Excel' }}
+                </button>
             </div>
 
-            <div class="contenedor-formulario" v-if="modoSecundario === 'nacimientos'">
-                <FormularioHistorialDetalleN 
-                    :usuario-nombre="usuarioNombre"
-                    :id-usuario="idUsuario"
-                    :id-animal=form.id_historial
-                    :animal=form.animal
-                    @guardar="guardarRegistros"
-                />
+            <!-- Tabla de resultados -->
+            <TablaHistorialDetalleM 
+                :registros="registrosConsultados" 
+                :modo="modo"
+                @eliminar="pedirEliminar"
+                @editar="pedirEditar" 
+            />
+
+            <!-- Paginación -->
+            <div v-if="totalPaginas > 1" class="paginacion">
+                <button 
+                class="btn-pagina" 
+                :disabled="paginaActual <= 1"
+                @click="cambiarPagina(paginaActual - 1)"
+                >
+                ‹ Anterior
+                </button>
+
+                <button
+                v-for="p in totalPaginas"
+                :key="p"
+                class="btn-pagina"
+                :class="{ activa: p === paginaActual }"
+                @click="cambiarPagina(p)"
+                >
+                {{ p }}
+                </button>
+
+                <button 
+                class="btn-pagina" 
+                :disabled="paginaActual >= totalPaginas"
+                @click="cambiarPagina(paginaActual + 1)"
+                >
+                Siguiente ›
+                </button>
             </div>
+
+            <p v-if="!cargando && registrosConsultados.length === 0" class="sin-resultados">
+                No hay registros en el rango seleccionado
+            </p>
         </div>
 
         <!-- Modal de confirmación -->
@@ -263,6 +308,13 @@
         :mensaje="mensajeEliminar"
         @cerrar="mostrarModal = false"
         @aceptar="confirmarEliminar"
+        />
+
+        <ModalEditarMedicamento
+            :visible="modalEditarVisible"
+            :registro="registroAEditando"
+            @cerrar="cerrarEditar"
+            @guardar="confirmarEditar"
         />
     </div>    
 </template>
@@ -274,7 +326,6 @@
     .contenedor-formulario {
         width: 100%;
         max-width: 100%;
-        min-width: 0;
     }
 
     .contenedor-tabla {
@@ -285,16 +336,12 @@
     }
 
     .seccion-consulta {
-        display: grid;
         width: 100%;
     }
 
     .filtros-consulta {
-        /*display: flex;
-        flex-wrap: wrap;*/
-        grid-column: 1 / -1;
-        flex-direction: row;
-        align-items: center;
+        display: flex;
+        flex-wrap: wrap;
         gap: 15px;
         align-items: flex-end;
         background: #fdebd0;
@@ -339,7 +386,6 @@
         font-weight: 600;
         cursor: pointer;
         letter-spacing: 1px;
-        margin-top: 10px;
     }
 
     .btn-consultar:hover:not(:disabled) { background: #1e3a0f; }

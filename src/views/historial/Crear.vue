@@ -2,13 +2,14 @@
     import { ref, reactive, onMounted } from 'vue'
     import { apiGet, apiPost } from '../../services/api'
     import HeaderModule from '../../components/HeaderModule.vue'
+    import BarraBotones from '../../components/BarraBotones.vue'
     import FormularioHistorialCrear from '../../components/FormularioHistorialCrear.vue'
-    import TablaInventario from '../../components/TablaInventario.vue'
     import ModalConfirmacion from '../../components/ModalConfirmacion.vue'
     import { useNotification } from '../../composables/useNotification'
     import { useRoute } from 'vue-router'
+    import TablaHistorial from '../../components/TablaHistorial.vue'
 
-    const modo = ref('crear')
+    const modo = ref('')
     const usuarioNombre = ref('')
     const idUsuario = ref(null)
     const route = useRoute()
@@ -28,6 +29,21 @@
     const cargando = ref(false)
     const exportando = ref(false)
 
+    const cambiarModo = (nuevoModo) => {
+        modo.value = nuevoModo
+        if (nuevoModo === 'consultar') {
+            // Default: últimos 30 días
+            const hoy = new Date()
+            const hace30 = new Date()
+            hace30.setDate(hoy.getDate() - 30)
+            fechaFin.value = hoy.toISOString().split('T')[0]
+            fechaInicio.value = hace30.toISOString().split('T')[0]
+            paginaActual.value = 1
+
+            cargarRegistros()
+        }
+    }
+
     const cargarRegistros = async () => {
     // Validaciones en el frontend antes de llamar al endpoint
         if (!fechaInicio.value || !fechaFin.value) {
@@ -46,7 +62,7 @@
 
         cargando.value = true
         try {
-            const data = await apiPost('listar_inventario_ac.php', {
+            const data = await apiPost('listar_historial.php', {
                 fecha_inicio: fechaInicio.value,
                 fecha_fin: fechaFin.value,
                 pagina: paginaActual.value,
@@ -94,14 +110,14 @@
         const reg = registrosConsultados.value[index]
         if (!reg) return
         idAEliminar.value = reg.id
-        mensajeEliminar.value = `¿Está seguro de eliminar el registro de inventario ${reg.producto}, con cantidad de ${reg.cantidad}, precio de ${reg.precio} y fecha ${reg.fecha}?`
+        mensajeEliminar.value = `¿Está seguro de eliminar el registro de historial del animal ${reg.animal}, con padre ${reg.padre}, madre ${reg.madre} y fecha ${reg.fecha}?`
         mostrarModal.value = true
     }
 
     const confirmarEliminar = async () => {
         if (!idAEliminar.value) return
         try {
-            const data = await apiPost('eliminar_inventario_ac.php', { id: idAEliminar.value })
+            const data = await apiPost('eliminar_historial.php', { id: idAEliminar.value })
             if (data && data.status === 'success') {
                 mostrarModal.value = false
                 idAEliminar.value = null
@@ -134,7 +150,7 @@
         exportando.value = true
 
         try {
-            const response = await fetch(`${import.meta.env.VITE_API_BASE}/exportar_hitorial.php`, {
+            const response = await fetch(`${import.meta.env.VITE_API_BASE}/exportar_historial.php`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -153,7 +169,7 @@
             const url = URL.createObjectURL(blob)
             const link = document.createElement('a')
             link.href = url
-            link.download = `Inventario_animales_${fechaInicio.value}_a_${fechaFin.value}.xls`
+            link.download = `Historial_animales_${fechaInicio.value}_a_${fechaFin.value}.xls`
             link.click()
             URL.revokeObjectURL(url)
 
@@ -180,6 +196,11 @@
 <template>
     <div class="view-container">
         <HeaderModule />
+
+        <BarraBotones 
+        :modo="modo" 
+        @cambiar-modo="cambiarModo" 
+        />
 
         <div class="contenedor-formulario" v-if="modo === 'crear'">
             <FormularioHistorialCrear 
@@ -210,7 +231,7 @@
             </div>
 
             <!-- Tabla de resultados -->
-            <TablaInventario 
+            <TablaHistorial 
                 :registros="registrosConsultados" 
                 @eliminar="pedirEliminar" 
             />

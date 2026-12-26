@@ -33,4 +33,10 @@ INSERT INTO tbl_menus (id_padre, nombre, ruta, icono, orden, activo) VALUES
 
 INSERT INTO tbl_menus (id_padre, nombre, ruta, icono, orden, activo) VALUES
 (11, 'Crear', '/historial/crear', '➕', 1, 1),
-(11, 'Detalle', '/historial/detalle', '📝', 2, 1);
+(11, 'Detalle Nacimientos', '/historial/detalleN', '📝', 2, 1)
+;
+
+INSERT INTO tbl_menus (id_padre, nombre, ruta, icono, orden, activo) VALUES
+(11, 'Detalle Partos', '/historial/detalleP', '✨', 3, 1),
+(11, 'Detalle Medicamentos', '/historial/detalleM', '🩺', 4, 1)
+;

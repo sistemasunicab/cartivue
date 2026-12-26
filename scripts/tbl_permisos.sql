@@ -21,3 +21,6 @@ INSERT INTO tbl_permisos (id_rol, id_menu, autorizado) VALUES
 
 INSERT INTO tbl_permisos (id_rol, id_menu, autorizado) VALUES
 (1, 11, 1), (1, 12, 1), (1, 13, 1);
+
+INSERT INTO tbl_permisos (id_rol, id_menu, autorizado) VALUES
+(1, 14, 1), (1, 15, 1);
