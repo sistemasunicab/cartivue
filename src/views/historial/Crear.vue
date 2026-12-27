@@ -90,7 +90,7 @@
             
             if (data && data.status === 'success') {
                 success(data.mensaje)
-                modo.value = 'crear'  // Vuelve al estado inicial (oculta el formulario)
+                modo.value = ''  // Vuelve al estado inicial (oculta el formulario)
             } else {
                 error(data?.mensaje || 'Error al guardar')
             }
@@ -110,7 +110,7 @@
         const reg = registrosConsultados.value[index]
         if (!reg) return
         idAEliminar.value = reg.id
-        mensajeEliminar.value = `¿Está seguro de eliminar el registro de historial del animal ${reg.animal}, con padre ${reg.padre}, madre ${reg.madre} y fecha ${reg.fecha}?`
+        mensajeEliminar.value = `¿Está seguro de eliminar el registro de historial del animal ${reg.animal}, con id ${reg.id}, con padre ${reg.padre}, madre ${reg.madre} y fecha ${reg.fecha}?`
         mostrarModal.value = true
     }
 

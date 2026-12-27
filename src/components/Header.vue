@@ -46,7 +46,7 @@
     </button>
 
     <div class="header-left">
-        <img src="/src/assets/carti_explora.png" alt="CARTI EXPLORA" class="logo">
+        <img src="/src/assets/carti_explora.png" alt="CARTI EXPLORA" class="logo" @click="router.push('/Inicio')" style="cursor: pointer">
     </div>
     
     <h1 class="header-title">SysData CARTI</h1>
